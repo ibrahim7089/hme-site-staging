@@ -32,7 +32,7 @@ export default function HeroSlideshow({ slides }: { slides: PageHeroSlide[] }) {
   return (
     <div
       ref={wrapRef}
-      className="absolute inset-0"
+      className="relative w-full"
       onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null }}
       onTouchEnd={(event) => {
         const start = touchStartX.current
@@ -50,40 +50,39 @@ export default function HeroSlideshow({ slides }: { slides: PageHeroSlide[] }) {
       tabIndex={count > 1 ? 0 : undefined}
       role="region"
       aria-roledescription="carousel"
-      aria-label="KLIA branch banners"
+      aria-label="Promotional banners"
     >
-      {slides.map((slide, index) => (
-        <div
-          key={`${slide.image}-${index}`}
-          className="absolute inset-0 transition-opacity duration-700 ease-out"
-          style={{ opacity: index === active ? 1 : 0 }}
-          aria-hidden={index === active ? undefined : true}
-        >
-          <Image
-            src={slide.image}
-            alt=""
-            fill
-            aria-hidden="true"
-            sizes="100vw"
-            className="scale-110 object-cover opacity-45 blur-2xl saturate-75"
-          />
-          <Image
-            src={slide.image}
-            alt={slide.imageAlt}
-            fill
-            priority={index === 0}
-            sizes="100vw"
-            className="object-contain"
-          />
-        </div>
-      ))}
-      <div
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(5,28,64,0.35),transparent_20%,transparent_80%,rgba(5,28,64,0.18))]"
-        aria-hidden="true"
-      />
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/25 bg-[#071f46] shadow-[0_24px_70px_rgba(2,17,43,0.36)] ring-1 ring-[#75b8ff]/10 sm:rounded-[22px] md:aspect-[96/41]">
+        {slides.map((slide, index) => (
+          <div
+            key={`${slide.image}-${index}`}
+            className="absolute inset-0 transition-opacity duration-500 ease-out"
+            style={{ opacity: index === active ? 1 : 0 }}
+            aria-hidden={index === active ? undefined : true}
+          >
+            <Image
+              src={slide.image}
+              alt=""
+              fill
+              aria-hidden="true"
+              sizes="(max-width: 767px) 94vw, (max-width: 1279px) 59vw, 61vw"
+              className="scale-110 object-cover opacity-30 blur-2xl saturate-75"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,28,64,0.58),rgba(9,45,93,0.16)_36%,rgba(9,45,93,0.16)_64%,rgba(5,28,64,0.58))]" aria-hidden="true" />
+            <Image
+              src={slide.image}
+              alt={slide.imageAlt}
+              fill
+              priority={index === 0}
+              sizes="(max-width: 767px) 94vw, (max-width: 1279px) 59vw, 61vw"
+              className="object-contain drop-shadow-[0_14px_24px_rgba(0,15,38,0.24)]"
+            />
+          </div>
+        ))}
+      </div>
 
       {count > 1 && (
-        <div className="absolute bottom-[88px] left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-navy-deep/55 px-2 text-white shadow-lg backdrop-blur-md md:bottom-6 md:gap-2" aria-label="Banner controls">
+        <div className="mt-4 flex min-h-11 items-center justify-center gap-1.5 text-white sm:mt-5 sm:gap-2" aria-label="Banner controls">
           <button type="button" onClick={showPrevious} aria-label="Show previous banner" className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition hover:border-white/50 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
             <ChevronLeft className="h-6 w-6" />
           </button>
