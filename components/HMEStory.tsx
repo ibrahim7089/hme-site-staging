@@ -25,7 +25,7 @@ export default async function HMEStory() {
   const heading = section?.heading || "Financial services should feel clear, secure and close to you";
   const paragraphs = (section?.body || "HME brings currency exchange, international transfers, booking and branch support into one nationwide network.\n\nWhether you are travelling, supporting family or running a business, your next step stays simple and familiar.").split(/\n\s*\n/);
   return (
-    <section className="relative isolate overflow-hidden bg-[#041A42] pb-28 pt-24 text-white md:pb-36 md:pt-32">
+    <section id="hme-story" className="relative isolate overflow-hidden bg-[#041A42] pb-28 pt-24 text-white md:pb-36 md:pt-32">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(circle_at_88%_14%,rgba(13,91,226,0.58),transparent_34%),radial-gradient(circle_at_53%_48%,rgba(18,70,153,0.28),transparent_42%),linear-gradient(110deg,#031637_0%,#062451_58%,#063B91_100%)]"

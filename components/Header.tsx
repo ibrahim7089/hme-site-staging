@@ -8,6 +8,7 @@ import Logo from "./Logo";
 
 export default function Header() {
   const pathname = usePathname();
+  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const [openMobileMenu, setOpenMobileMenu] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -46,7 +47,7 @@ export default function Header() {
         : { href: "/rates", label: "Check Rates" };
 
   const desktopLinkClass = (active: boolean) => {
-    if (scrolled) {
+    if (scrolled && !isHome) {
       return active
         ? "bg-brand-bluesoft text-brand-blue"
         : "text-slate2 hover:bg-brand-bluesoft hover:text-navy";
@@ -59,12 +60,14 @@ export default function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 ${
       scrolled
-        ? "border-b border-line bg-white/95 shadow-sm backdrop-blur-md"
+        ? isHome
+          ? "border-b border-white/10 bg-navy-deep/95 shadow-sm backdrop-blur-md"
+          : "border-b border-line bg-white/95 shadow-sm backdrop-blur-md"
         : "border-b border-white/10 bg-transparent"
     }`}>
       <div className="wrap flex h-[72px] items-center gap-4">
         <Link onClick={closeMenus} href="/" aria-label="HME home" className="flex flex-none items-center">
-          <Logo size="sm" dark={!scrolled} />
+          <Logo size="sm" dark={!scrolled || isHome} />
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-1 xl:flex">
@@ -117,7 +120,7 @@ export default function Header() {
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
             className={`grid h-10 w-10 place-items-center rounded-lg border xl:hidden ${
-              scrolled ? "border-line text-navy" : "border-white/30 text-white"
+              scrolled && !isHome ? "border-line text-navy" : "border-white/30 text-white"
             }`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

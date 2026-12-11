@@ -56,6 +56,14 @@
   animation: glow-breathe 9s ease-in-out infinite alternate;
 }
 
+.homepage-video-overlay {
+  background: linear-gradient(90deg, rgba(6, 36, 95, 0.95) 0%, rgba(12, 70, 175, 0.87) 55%, rgba(18, 96, 214, 0.74) 100%);
+}
+
+.homepage-scroll-arrow {
+  animation: homepage-bounce 1.6s infinite;
+}
+
 .hero-wave {
   position: absolute;
   z-index: 2;
@@ -339,6 +347,11 @@
   from { opacity: 0; transform: translateY(24px); }
 }
 
+@keyframes homepage-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
 @keyframes hero-person-in {
   from { opacity: 0; transform: translateY(32px) scale(0.985); }
 }
@@ -383,6 +396,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .homepage-slideshow-slide,
+  .homepage-scroll-arrow,
   .hero-copy,
   .hero-headline,
   .hero-person,

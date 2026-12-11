@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import heroPerson from "@/public/images/hero-person-v6.webp";
 import { getPublishedPageContent } from "@/lib/cms";
+import HomeHeroSlideshow from "./HomeHeroSlideshow";
 
 const trustPoints = [
   {
@@ -56,8 +57,8 @@ export default async function VideoHero() {
     ? "HME representative holding foreign currency notes"
     : hero?.imageAlt || "HME representative holding foreign currency notes";
 
-  return (
-    <section className="hero-stage relative isolate min-h-[800px] overflow-hidden bg-navy-deep text-white sm:min-h-[820px] md:min-h-[max(700px,100svh)] xl:min-h-[max(720px,100svh)]">
+  const currentHero = (
+    <section className="absolute inset-0 min-h-[800px] overflow-hidden bg-navy-deep text-white sm:min-h-[820px] md:min-h-[max(700px,100svh)] xl:min-h-[max(720px,100svh)]">
       <div className="hero-grid absolute inset-0 opacity-35" aria-hidden="true" />
       <div className="hero-premium-glow absolute inset-0" aria-hidden="true" />
       <div className="hero-wave hero-wave-back" aria-hidden="true" />
@@ -188,4 +189,6 @@ export default async function VideoHero() {
       </a>
     </section>
   );
+
+  return <HomeHeroSlideshow currentHero={currentHero} />;
 }
