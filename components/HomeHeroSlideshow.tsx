@@ -50,7 +50,6 @@ export default function HomeHeroSlideshow({ currentHero }: { currentHero: ReactN
         loop
         playsInline
         preload="auto"
-        defaultMuted
         aria-hidden="true"
         className="absolute inset-0 z-0 block h-full w-full object-cover"
       >
