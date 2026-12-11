@@ -31,18 +31,15 @@ const trustPoints = [
 const serviceBenefits = [
   {
     icon: Globe2,
-    title: "Global reach",
-    offset: "ml-10",
+    title: "Global Reach",
   },
   {
     icon: ShieldCheck,
-    title: "Secure transfers",
-    offset: "ml-5",
+    title: "Secure Transfers",
   },
   {
     icon: BadgeDollarSign,
-    title: "Better value",
-    offset: "ml-0",
+    title: "Better Value",
   },
 ];
 
@@ -142,37 +139,17 @@ export default async function VideoHero() {
         </div>
       </div>
 
-      <div className="absolute right-[2.5%] top-[148px] z-[8] hidden w-[245px] xl:block">
-        <svg
-          aria-hidden="true"
-          className="absolute left-0 top-0 h-[180px] w-[90px] overflow-visible"
-          viewBox="0 0 90 180"
-          fill="none"
-        >
-          <defs>
-            <linearGradient id="benefitCurve" x1="62" y1="22" x2="22" y2="158">
-              <stop stopColor="white" stopOpacity="0.15" />
-              <stop offset="0.48" stopColor="white" stopOpacity="0.62" />
-              <stop offset="1" stopColor="white" stopOpacity="0.18" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M62 22C64 66 57 101 43 126C34 142 26 153 22 158"
-            stroke="url(#benefitCurve)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-        </svg>
-        <div className="space-y-6">
-          {serviceBenefits.map(({ icon: Icon, title, offset }) => (
+      <div className="absolute right-[3%] top-[60%] z-[8] w-[220px] sm:right-[4%] sm:w-[245px] md:right-[2.5%] md:top-[148px]">
+        <div className="flex flex-col gap-4 sm:gap-6">
+          {serviceBenefits.map(({ icon: Icon, title }) => (
             <div
               key={title}
-              className={`hero-benefit-item flex w-fit items-center gap-3.5 ${offset}`}
+              className="hero-benefit-item flex w-full items-center gap-2.5 sm:gap-3.5"
             >
-              <span className="hero-benefit-icon grid h-11 w-11 flex-none place-items-center rounded-full border border-white/70 bg-white/95 shadow-[0_9px_25px_rgba(7,30,68,0.2)]">
-                <Icon className="hero-benefit-glyph h-[19px] w-[19px] text-navy" strokeWidth={1.9} />
+              <span className="hero-benefit-icon grid h-10 w-10 flex-none place-items-center rounded-full border border-white/70 bg-white/95 shadow-[0_9px_25px_rgba(7,30,68,0.2)] sm:h-11 sm:w-11">
+                <Icon className="hero-benefit-glyph h-[18px] w-[18px] text-navy sm:h-[19px] sm:w-[19px]" strokeWidth={1.9} />
               </span>
-              <b className="hero-benefit-title block whitespace-nowrap font-display text-[18px] font-extrabold capitalize leading-none tracking-[-0.025em]">
+              <b className="hero-benefit-title block whitespace-nowrap font-display text-[17px] font-extrabold leading-none tracking-[-0.025em] sm:text-[18px]">
                 {title}
               </b>
             </div>
