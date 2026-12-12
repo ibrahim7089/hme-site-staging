@@ -19,6 +19,15 @@ const cmsImage = z.string().trim().max(1000).refine((value) =>
   /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(value),
 'Use an image uploaded through the CMS')
 
+const cmsVideo = z.string().trim().max(1000).refine((value) =>
+  value === '' ||
+  /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(value),
+'Use a video uploaded through the CMS')
+
+const heroButtonLink = z.string().trim().max(500).refine((value) =>
+  value === '' || (/^\/(?!\/)/.test(value) && !/[\s\\]/.test(value)) || /^https:\/\//i.test(value),
+'Use an internal path or HTTPS link')
+
 const safeLink = z.string().trim().max(500).refine((value) =>
   value === '' || value.startsWith('/') || /^https:\/\//i.test(value),
 'Use an internal path or HTTPS link')
@@ -247,9 +256,32 @@ const pageSection = z.object({
 
 const heroSlide = z.object({
   id: z.string().trim().max(60).optional(),
-  image: cmsImage.refine((value) => value.length > 0, 'Upload a slide image'),
-  imageAlt: z.string().trim().min(1).max(180),
-}).strict()
+  type: z.enum(['video', 'image', 'default']).optional().default('image'),
+  active: z.boolean().optional().default(true),
+  durationSeconds: z.number().int().min(3).max(60).optional(),
+  image: cmsImage.optional().default(''),
+  imageAlt: z.string().trim().max(180).optional().default(''),
+  videoUrl: cmsVideo.optional().default(''),
+  videoWebmUrl: cmsVideo.optional().default(''),
+  eyebrow: z.string().trim().max(120).optional().default(''),
+  title: z.string().trim().max(220).optional().default(''),
+  lead: z.string().trim().max(700).optional().default(''),
+  buttonLabel: z.string().trim().max(80).optional().default(''),
+  buttonHref: heroButtonLink.optional().default(''),
+  overlay: z.enum(['none', 'light', 'medium', 'strong', 'extra']).optional().default('strong'),
+  showScrollDown: z.boolean().optional().default(false),
+}).strict().superRefine((slide, ctx) => {
+  if (slide.type === 'image') {
+    if (!slide.image) ctx.addIssue({ code: 'custom', path: ['image'], message: 'Upload a slide image' })
+    if (!slide.imageAlt) ctx.addIssue({ code: 'custom', path: ['imageAlt'], message: 'Describe the banner image for accessibility' })
+  }
+  if (slide.type === 'video' && !slide.videoUrl) {
+    ctx.addIssue({ code: 'custom', path: ['videoUrl'], message: 'Upload an MP4 video' })
+  }
+}).transform((slide) => ({
+  ...slide,
+  durationSeconds: slide.durationSeconds ?? (slide.type === 'video' ? 12 : 8),
+}))
 
 const pages = z.object({
   pageName: z.string().trim().min(1).max(120),

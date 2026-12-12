@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { BadgePercent, Banknote, BookOpenText, BriefcaseBusiness, Building2, Contact, Copy, Eye, Globe2, LayoutTemplate, LoaderCircle, MapPin, Newspaper, PencilLine, Plus, SendHorizontal, Trash2, UploadCloud } from 'lucide-react'
+import { upload } from '@vercel/blob/client'
+import { BadgePercent, Banknote, BookOpenText, BriefcaseBusiness, Building2, ChevronDown, ChevronUp, Contact, Copy, Eye, Globe2, LayoutTemplate, LoaderCircle, MapPin, Newspaper, PencilLine, Plus, SendHorizontal, Trash2, UploadCloud } from 'lucide-react'
 import type { CmsContentType } from '@/lib/cms-validation'
 import { heroImageSpec, homeHeroImageSpec, homeHeroSlideImageSpec, sectionImageSpec, type CmsImageSpec } from '@/lib/page-content'
 import styles from './admin.module.css'
@@ -15,6 +16,7 @@ type Props = {
 }
 
 type Entry = Record<string, unknown>
+const BUILTIN_DEFAULT_HERO_ID = 'builtin-default-hero'
 
 function record(value: unknown): Entry {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Entry : {}
@@ -195,6 +197,83 @@ function ImageUploadField({
   </div>
 }
 
+function VideoUploadField({
+  value,
+  disabled,
+  onChange,
+  accept,
+}: {
+  value: string
+  disabled: boolean
+  onChange: (url: string) => void
+  accept: 'video/mp4' | 'video/webm'
+}) {
+  const [uploading, setUploading] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [error, setError] = useState('')
+
+  async function uploadVideo(file?: File) {
+    if (!file) return
+    const maxBytes = 25 * 1024 * 1024
+    if (file.type !== accept) {
+      setError(`Choose a ${accept === 'video/mp4' ? 'MP4' : 'WebM'} video.`)
+      return
+    }
+    if (file.size <= 0 || file.size > maxBytes) {
+      setError('Video must be smaller than 25 MB.')
+      return
+    }
+
+    setUploading(true)
+    setProgress(0)
+    setError('')
+    try {
+      const extension = accept === 'video/mp4' ? 'mp4' : 'webm'
+      const blob = await upload(`cms/videos/${crypto.randomUUID()}.${extension}`, file, {
+        access: 'public',
+        handleUploadUrl: '/api/admin/uploads/video',
+        onUploadProgress: (event) => setProgress(event.percentage),
+      })
+      onChange(blob.url)
+      setProgress(100)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Video upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return <div className={styles.videoUpload}>
+    {value
+      ? <video className={styles.videoUploadPreview} src={value} controls muted playsInline preload="metadata" />
+      : <div className={styles.videoUploadPlaceholder}><UploadCloud size={25} /><span>No video selected</span></div>}
+    <div className={styles.uploadActions}>
+      <label className={styles.uploadButton}>{uploading ? <LoaderCircle size={17} className={styles.spinner} /> : <UploadCloud size={17} />}
+        {uploading ? `Uploading ${Math.round(progress)}%` : value ? 'Replace video' : 'Upload video'}
+        <input type="file" accept={accept} disabled={disabled || uploading} onChange={(event) => { void uploadVideo(event.target.files?.[0]); event.target.value = '' }} />
+      </label>
+      {uploading && <progress className={styles.videoUploadProgress} value={progress} max={100} aria-label="Video upload progress" />}
+      {value && !disabled && <button type="button" className={styles.removeVideoButton} onClick={() => onChange('')}>Remove video</button>}
+      <small>Recommended: landscape 1280×720, no sound, MP4 under 10 MB. Add a WebM copy if you can. Maximum 25 MB.</small>
+    </div>
+    {error && <p className={styles.uploadError}>{error}</p>}
+  </div>
+}
+
+function VideoSlidePreview({ row }: { row: Entry }) {
+  const overlay = text(row.overlay) || 'strong'
+  return <div className={styles.videoSlidePreview}>
+    {text(row.videoUrl) && <video src={text(row.videoUrl)} autoPlay muted loop playsInline preload="metadata" />}
+    {overlay !== 'none' && <div className={`${styles.videoSlidePreviewOverlay} ${styles[`videoOverlay${overlay[0].toUpperCase()}${overlay.slice(1)}`]}`} />}
+    <div className={styles.videoSlidePreviewCopy}>
+      {text(row.eyebrow) && <small>{text(row.eyebrow)}</small>}
+      <strong>{text(row.title) || 'Video slide title'}</strong>
+      {text(row.lead) && <p>{text(row.lead)}</p>}
+      {text(row.buttonLabel) && <span>{text(row.buttonLabel)}</span>}
+    </div>
+  </div>
+}
+
 function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
   const root = record(payload)
   const hero = record(root.hero)
@@ -232,17 +311,33 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
   }
   const heroSpec = text(root.path) === '/' ? homeHeroImageSpec : heroImageSpec
   const isHome = text(root.path) === '/'
-  const heroSlideRows: Entry[] = Array.isArray(hero.heroSlides) ? (hero.heroSlides as unknown[]).map(record) : []
+  const savedHeroSlideRows: Entry[] = Array.isArray(hero.heroSlides) ? (hero.heroSlides as unknown[]).map(record) : []
+  const heroSlideRows = savedHeroSlideRows.some((row) => text(row.type) === 'default') || savedHeroSlideRows.length >= 8
+    ? savedHeroSlideRows
+    : [...savedHeroSlideRows, { id: BUILTIN_DEFAULT_HERO_ID, type: 'default', active: true, durationSeconds: 8 }]
   const [slidePanel, setSlidePanel] = useState<{ index: number; mode: ItemPanelMode } | null>(null)
   const commitHeroSlides = (slides: Entry[]) => updateHero('heroSlides', slides)
   const updateHeroSlide = (index: number, key: string, value: unknown) =>
-    commitHeroSlides(heroSlideRows.map((row, rowIndex) => rowIndex === index ? { ...row, [key]: value } : row))
+    commitHeroSlides(heroSlideRows.map((row, rowIndex) => rowIndex === index
+      ? { ...row, [key]: value, ...(key === 'type' ? { durationSeconds: value === 'video' ? 12 : 8 } : {}) }
+      : row))
   const addHeroSlide = () => {
+    if (heroSlideRows.length >= 8) return
     const id = crypto.randomUUID()
-    commitHeroSlides([...heroSlideRows, { id, image: '', imageAlt: '' }])
+    commitHeroSlides([...heroSlideRows, { id, type: 'image', active: true, durationSeconds: 8, image: '', imageAlt: '' }])
     setSlidePanel({ index: heroSlideRows.length, mode: 'edit' })
   }
+  const moveHeroSlide = (index: number, direction: -1 | 1) => {
+    const target = index + direction
+    if (target < 0 || target >= heroSlideRows.length) return
+    const reordered = [...heroSlideRows]
+    ;[reordered[index], reordered[target]] = [reordered[target], reordered[index]]
+    commitHeroSlides(reordered)
+    if (slidePanel?.index === index) setSlidePanel({ ...slidePanel, index: target })
+    else if (slidePanel?.index === target) setSlidePanel({ ...slidePanel, index })
+  }
   const removeHeroSlide = (index: number) => {
+    if (text(heroSlideRows[index]?.id) === BUILTIN_DEFAULT_HERO_ID) return
     if (confirmRemove(`Slide ${index + 1}`)) {
       commitHeroSlides(heroSlideRows.filter((_, rowIndex) => rowIndex !== index))
       setSlidePanel(null)
@@ -264,32 +359,67 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
       </div>
     </section>
     {isHome && <section className={styles.pageEditorBlock}>
-      <div className={styles.pageEditorBlockHead}><span>2</span><div><strong>Homepage banner slideshow</strong><small>Upload one or more promotional banners. When at least one is added, it automatically replaces the heading/photo above on the live homepage and rotates every few seconds. Leave empty to keep the default homepage design.</small></div></div>
-      <CollectionToolbar count={heroSlideRows.length} noun="slide" addLabel="Add banner slide" disabled={disabled} onAdd={addHeroSlide} />
+      <div className={styles.pageEditorBlockHead}><span>2</span><div><strong>Homepage banner slideshow</strong><small>These slides are the homepage hero. Add images or videos, or use the built-in default hero. An empty list or no active slides keeps the current default homepage slideshow.</small></div></div>
+      <CollectionToolbar count={heroSlideRows.length} noun="slide" addLabel="Add slide" disabled={disabled || heroSlideRows.length >= 8} onAdd={addHeroSlide} />
       <div className={styles.collectionList}>{heroSlideRows.map((row, index) => {
         const mode = slidePanel?.index === index ? slidePanel.mode : null
+        const slideType = text(row.type) || 'image'
+        const isBuiltinDefault = text(row.id) === BUILTIN_DEFAULT_HERO_ID
+        const slideTitle = slideType === 'default'
+          ? 'Money moves. Trust stays'
+          : slideType === 'video'
+            ? text(row.title) || `Video slide ${index + 1}`
+            : text(row.imageAlt) || `Image slide ${index + 1}`
         return <section key={text(row.id) || `slide-${index}`} className={`${styles.collectionItem} ${mode ? styles.collectionItemOpen : ''}`}>
           <div className={styles.collectionSummary}>
             <span className={styles.itemNumber}>{index + 1}</span>
             <div className={styles.itemIdentity}>
-              <span>Banner slide</span>
-              <strong>{text(row.imageAlt) || `Slide ${index + 1}`}</strong>
-              <small>{text(row.image) ? 'Image uploaded' : 'No image yet'}</small>
+              <span>{slideType === 'default' ? 'Built-in default hero' : `${slideType === 'video' ? 'Video' : 'Image banner'} slide`}</span>
+              <strong>{slideTitle}</strong>
+              <small>{checked(row.active) ? 'Active' : 'Inactive'} · {Number(row.durationSeconds ?? (slideType === 'video' ? 12 : 8))} seconds</small>
             </div>
             <div className={styles.itemControls}>
+              <label className={styles.itemVisibility}><input type="checkbox" checked={checked(row.active)} onChange={(event) => updateHeroSlide(index, 'active', event.target.checked)} disabled={disabled} /><span>{checked(row.active) ? 'Active' : 'Inactive'}</span></label>
+              <button type="button" className={styles.itemIconAction} title="Move slide up" onClick={() => moveHeroSlide(index, -1)} disabled={disabled || index === 0}><ChevronUp size={15} /></button>
+              <button type="button" className={styles.itemIconAction} title="Move slide down" onClick={() => moveHeroSlide(index, 1)} disabled={disabled || index === heroSlideRows.length - 1}><ChevronDown size={15} /></button>
               <button type="button" className={mode === 'edit' ? styles.itemActionActive : styles.itemAction} onClick={() => setSlidePanel(mode === 'edit' ? null : { index, mode: 'edit' })}><PencilLine size={15} /> {mode === 'edit' ? 'Close editor' : 'Edit'}</button>
               <button type="button" className={mode === 'preview' ? styles.itemActionActive : styles.itemAction} onClick={() => setSlidePanel(mode === 'preview' ? null : { index, mode: 'preview' })}><Eye size={15} /> Preview</button>
-              <button type="button" className={styles.itemIconDanger} title="Delete slide" onClick={() => removeHeroSlide(index)} disabled={disabled}><Trash2 size={15} /></button>
+              {!isBuiltinDefault && <button type="button" className={styles.itemIconDanger} title="Delete slide" onClick={() => removeHeroSlide(index)} disabled={disabled}><Trash2 size={15} /></button>}
             </div>
           </div>
           {mode === 'edit' && <div className={styles.collectionEditor}><div className={styles.formGrid}>
-            <div className={styles.spanTwo}><label>Banner image</label><ImageUploadField value={text(row.image)} alt={text(row.imageAlt)} disabled={disabled} spec={homeHeroSlideImageSpec} onChange={(url) => updateHeroSlide(index, 'image', url)} /></div>
-            <label className={styles.spanTwo}>Image description<input value={text(row.imageAlt)} onChange={(event) => updateHeroSlide(index, 'imageAlt', event.target.value)} maxLength={180} placeholder="Describe the offer or scene shown in this banner" disabled={disabled} /><small>Required for accessibility and useful for search engines.</small></label>
+            <label>Slide type<select value={slideType} onChange={(event) => updateHeroSlide(index, 'type', event.target.value)} disabled={disabled || isBuiltinDefault}>
+              <option value="image">Image banner</option><option value="video">Video</option><option value="default">Default hero</option>
+            </select></label>
+            <label>Duration (seconds)<input type="number" min={3} max={60} step={1} value={Number(row.durationSeconds ?? (slideType === 'video' ? 12 : 8))} onChange={(event) => updateHeroSlide(index, 'durationSeconds', Number(event.target.value))} disabled={disabled} /><small>Choose between 3 and 60 seconds.</small></label>
+            {slideType === 'image' && <>
+              <div className={styles.spanTwo}><label>Banner image</label><ImageUploadField value={text(row.image)} alt={text(row.imageAlt)} disabled={disabled} spec={homeHeroSlideImageSpec} onChange={(url) => updateHeroSlide(index, 'image', url)} /></div>
+              <label className={styles.spanTwo}>Image description<input value={text(row.imageAlt)} onChange={(event) => updateHeroSlide(index, 'imageAlt', event.target.value)} maxLength={180} placeholder="Describe the offer or scene shown in this banner" disabled={disabled} /><small>Required for accessibility and useful for search engines.</small></label>
+            </>}
+            {slideType === 'video' && <>
+              <div className={styles.spanTwo}><label>MP4 video</label><VideoUploadField value={text(row.videoUrl)} disabled={disabled} accept="video/mp4" onChange={(url) => updateHeroSlide(index, 'videoUrl', url)} /></div>
+              <div className={styles.spanTwo}><label>WebM video (optional)</label><VideoUploadField value={text(row.videoWebmUrl)} disabled={disabled} accept="video/webm" onChange={(url) => updateHeroSlide(index, 'videoWebmUrl', url)} /></div>
+              <label>Eyebrow<input value={text(row.eyebrow)} onChange={(event) => updateHeroSlide(index, 'eyebrow', event.target.value)} maxLength={120} disabled={disabled} /></label>
+              <label>Title<input value={text(row.title)} onChange={(event) => updateHeroSlide(index, 'title', event.target.value)} maxLength={220} disabled={disabled} /></label>
+              <label className={styles.spanTwo}>Lead<textarea value={text(row.lead)} onChange={(event) => updateHeroSlide(index, 'lead', event.target.value)} maxLength={700} disabled={disabled} /></label>
+              <label>Button label<input value={text(row.buttonLabel)} onChange={(event) => updateHeroSlide(index, 'buttonLabel', event.target.value)} maxLength={80} disabled={disabled} /></label>
+              <label>Button link<input value={text(row.buttonHref)} onChange={(event) => updateHeroSlide(index, 'buttonHref', event.target.value)} maxLength={500} placeholder="/rates or https://example.com" disabled={disabled} /><small>Use an internal path or HTTPS URL.</small></label>
+              <label>Overlay<select value={text(row.overlay) || 'strong'} onChange={(event) => updateHeroSlide(index, 'overlay', event.target.value)} disabled={disabled}>
+                <option value="none">None</option><option value="light">Light</option><option value="medium">Medium</option><option value="strong">Strong (current)</option><option value="extra">Extra</option>
+              </select></label>
+              <label className={styles.switchLabel}><input type="checkbox" checked={row.showScrollDown === true} onChange={(event) => updateHeroSlide(index, 'showScrollDown', event.target.checked)} disabled={disabled} /> Show scroll-down prompt</label>
+            </>}
           </div></div>}
-          {mode === 'preview' && <div className={styles.collectionPreview}><PreviewCard image={text(row.image)} imageAlt={text(row.imageAlt)} title={text(row.imageAlt) || `Slide ${index + 1}`} /></div>}
+          {mode === 'preview' && <div className={styles.collectionPreview}>
+            {slideType === 'video'
+              ? <VideoSlidePreview row={row} />
+              : slideType === 'image'
+                ? <div className={styles.heroImageSlidePreview}>{text(row.image) && <Image src={text(row.image)} alt={text(row.imageAlt)} fill sizes="800px" className="object-contain" />}</div>
+                : <div className={styles.defaultHeroSlidePreview}><span>Default hero slide</span><strong>Money moves. Trust stays</strong><p>The existing homepage hero design will be shown.</p></div>}
+          </div>}
         </section>
       })}</div>
-      {heroSlideRows.length === 0 && <div className={styles.blankState}>No banner slides yet. The default homepage heading and photo stay visible.</div>}
+      {savedHeroSlideRows.length === 0 && <div className={styles.blankState}>No saved slides yet. The live homepage continues to use its default video and hero until you publish managed slides.</div>}
     </section>}
     <section className={styles.pageEditorBlock}>
       <div className={styles.pageEditorBlockHead}><span>{sectionsStepNumber}</span><div><strong>Page sections and cards</strong><small>Built-in sections keep the website design protected. Edit each card as a separate item.</small></div></div>

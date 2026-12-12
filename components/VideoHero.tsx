@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import heroPerson from "@/public/images/hero-person-v6.webp";
 import { getPublishedPageContent } from "@/lib/cms";
+import type { PageHeroSlide } from "@/lib/page-content";
 import HomeHeroSlideshow from "./HomeHeroSlideshow";
 
 const trustPoints = [
@@ -167,5 +168,11 @@ export default async function VideoHero() {
     </section>
   );
 
-  return <HomeHeroSlideshow currentHero={currentHero} />;
+  const savedSlides = hero?.heroSlides || [];
+  const activeSlides = savedSlides.filter((slide: PageHeroSlide) => slide.active !== false);
+  const hasDefaultSlide = savedSlides.some((slide: PageHeroSlide) => slide.type === "default");
+  const slides = activeSlides.length > 0 && !hasDefaultSlide && activeSlides.length < 8
+    ? [...activeSlides, { id: "builtin-default-hero", type: "default" as const, active: true, durationSeconds: 8 }]
+    : activeSlides;
+  return <HomeHeroSlideshow slides={slides} defaultHero={currentHero} />;
 }

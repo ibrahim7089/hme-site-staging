@@ -11,8 +11,20 @@ export type CmsImageSpec = {
 
 export type PageHeroSlide = {
   id?: string
-  image: string
-  imageAlt: string
+  type?: 'video' | 'image' | 'default'
+  active?: boolean
+  durationSeconds?: number
+  image?: string
+  imageAlt?: string
+  videoUrl?: string
+  videoWebmUrl?: string
+  eyebrow?: string
+  title?: string
+  lead?: string
+  buttonLabel?: string
+  buttonHref?: string
+  overlay?: 'none' | 'light' | 'medium' | 'strong' | 'extra'
+  showScrollDown?: boolean
 }
 
 export type PageHeroContent = {

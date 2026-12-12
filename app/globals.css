@@ -60,6 +60,18 @@
   background: linear-gradient(90deg, rgba(6, 36, 95, 0.95) 0%, rgba(12, 70, 175, 0.87) 55%, rgba(18, 96, 214, 0.74) 100%);
 }
 
+.homepage-video-overlay-light {
+  background: linear-gradient(90deg, rgba(6, 36, 95, 0.35), rgba(12, 70, 175, 0.22) 55%, rgba(18, 96, 214, 0.12));
+}
+
+.homepage-video-overlay-medium {
+  background: linear-gradient(90deg, rgba(6, 36, 95, 0.68), rgba(12, 70, 175, 0.56) 55%, rgba(18, 96, 214, 0.4));
+}
+
+.homepage-video-overlay-extra {
+  background: linear-gradient(90deg, rgba(4, 20, 54, 0.98), rgba(7, 37, 92, 0.94) 55%, rgba(9, 48, 108, 0.88));
+}
+
 .homepage-scroll-arrow {
   animation: homepage-bounce 1.6s infinite;
 }
