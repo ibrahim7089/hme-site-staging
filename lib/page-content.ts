@@ -41,6 +41,7 @@ export type PageHeroContent = {
   image: string
   imageAlt: string
   heroSlides?: PageHeroSlide[]
+  heroSlidesSeeded?: boolean
 }
 
 export type PageSectionContent = {
@@ -123,7 +124,7 @@ type PageDefinition = {
 }
 
 export const websitePages: PageDefinition[] = [
-  { key: 'home', name: 'Home page', path: '/', hero: { eyebrow: '', title: 'Money moves. Trust stays', lead: "Exchange foreign currency and send money overseas through HME's nationwide network of 50+ locations.", image: '/images/hero-person.webp', imageAlt: 'HME customer ready to exchange or send money', heroSlides: [
+  { key: 'home', name: 'Home page', path: '/', hero: { eyebrow: '', title: 'Money moves. Trust stays', lead: "Exchange foreign currency and send money overseas through HME's nationwide network of 50+ locations.", image: '/images/hero-person.webp', imageAlt: 'HME customer ready to exchange or send money', heroSlidesSeeded: true, heroSlides: [
     {
       id: 'fallback-video',
       type: 'video',
@@ -390,6 +391,16 @@ export function hydratePagePayload(key: string, payload: unknown): PageContentPa
           : templateDefault?.floatingLabels,
       }
     })
+    if (savedHero.heroSlidesSeeded !== true) {
+      const templateSlides = template.hero.heroSlides || []
+      const missingSeededSlides = templateSlides.filter((slide) =>
+        !normalizedSlides.some((savedSlide) =>
+          (savedSlide.id && savedSlide.id === slide.id) ||
+          savedSlide.type === slide.type,
+        ),
+      )
+      normalizedSlides = [...normalizedSlides, ...missingSeededSlides]
+    }
   }
   return {
     ...template,
@@ -397,6 +408,7 @@ export function hydratePagePayload(key: string, payload: unknown): PageContentPa
     hero: {
       ...template.hero,
       ...savedHero,
+      heroSlidesSeeded: true,
       heroSlides: normalizedSlides,
     },
     sections: [...savedSections, ...missingBuiltInSections],

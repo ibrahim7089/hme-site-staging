@@ -332,7 +332,7 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
     updateHeroSlide(slideIndex, arrayKey, items)
   }
   const addHeroSlide = () => {
-    if (heroSlideRows.length >= 8) return
+    if (heroSlideRows.length >= 10) return
     const id = crypto.randomUUID()
     commitHeroSlides([...heroSlideRows, { id, type: 'image', active: true, durationSeconds: 8, image: '', imageAlt: '' }])
     setSlidePanel({ index: heroSlideRows.length, mode: 'edit' })
@@ -375,7 +375,7 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
     </section>
     {isHome && <section className={styles.pageEditorBlock}>
       <div className={styles.pageEditorBlockHead}><span>2</span><div><strong>Homepage banner slideshow</strong><small>These slides are the homepage hero. Add images or videos, or use the built-in default hero. An empty list or no active slides keeps the current default homepage slideshow.</small></div></div>
-      <CollectionToolbar count={heroSlideRows.length} noun="slide" addLabel="Add slide" disabled={disabled || heroSlideRows.length >= 8} onAdd={addHeroSlide}>
+      <CollectionToolbar count={heroSlideRows.length} noun="slide" addLabel="Add slide" disabled={disabled || heroSlideRows.length >= 10} onAdd={addHeroSlide}>
         <button type="button" className={styles.itemAction} onClick={resetHeroSlides} disabled={disabled}>Reset to default</button>
       </CollectionToolbar>
       <div className={styles.collectionList}>{heroSlideRows.map((row, index) => {

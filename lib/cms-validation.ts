@@ -315,7 +315,8 @@ const pages = z.object({
     lead: z.string().trim().max(700).optional().default(''),
     image: cmsImage.optional().default(''),
     imageAlt: z.string().trim().max(180).optional().default(''),
-    heroSlides: z.array(heroSlide).max(8).optional().default([]),
+    heroSlidesSeeded: z.boolean().optional().default(false),
+    heroSlides: z.array(heroSlide).max(10).optional().default([]),
   }).strict(),
   sections: z.array(pageSection).max(30),
 }).strict().superRefine((value, ctx) => {
