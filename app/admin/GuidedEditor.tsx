@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { upload } from '@vercel/blob/client'
 import { BadgePercent, Banknote, BookOpenText, BriefcaseBusiness, Building2, ChevronDown, ChevronUp, Contact, Copy, Eye, Globe2, LayoutTemplate, LoaderCircle, MapPin, Newspaper, PencilLine, Plus, SendHorizontal, Trash2, UploadCloud } from 'lucide-react'
 import type { CmsContentType } from '@/lib/cms-validation'
-import { heroImageSpec, homeHeroImageSpec, homeHeroSlideImageSpec, sectionImageSpec, type CmsImageSpec } from '@/lib/page-content'
+import { heroImageSpec, homeHeroImageSpec, homeHeroSlideImageSpec, pageTemplate, sectionImageSpec, type CmsImageSpec } from '@/lib/page-content'
 import styles from './admin.module.css'
 
 type Props = {
@@ -16,7 +16,6 @@ type Props = {
 }
 
 type Entry = Record<string, unknown>
-const BUILTIN_DEFAULT_HERO_ID = 'builtin-default-hero'
 
 function record(value: unknown): Entry {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Entry : {}
@@ -312,15 +311,26 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
   const heroSpec = text(root.path) === '/' ? homeHeroImageSpec : heroImageSpec
   const isHome = text(root.path) === '/'
   const savedHeroSlideRows: Entry[] = Array.isArray(hero.heroSlides) ? (hero.heroSlides as unknown[]).map(record) : []
-  const heroSlideRows = savedHeroSlideRows.some((row) => text(row.type) === 'default') || savedHeroSlideRows.length >= 8
-    ? savedHeroSlideRows
-    : [...savedHeroSlideRows, { id: BUILTIN_DEFAULT_HERO_ID, type: 'default', active: true, durationSeconds: 8 }]
+  const heroSlideRows = savedHeroSlideRows
   const [slidePanel, setSlidePanel] = useState<{ index: number; mode: ItemPanelMode } | null>(null)
   const commitHeroSlides = (slides: Entry[]) => updateHero('heroSlides', slides)
   const updateHeroSlide = (index: number, key: string, value: unknown) =>
-    commitHeroSlides(heroSlideRows.map((row, rowIndex) => rowIndex === index
-      ? { ...row, [key]: value, ...(key === 'type' ? { durationSeconds: value === 'video' ? 12 : 8 } : {}) }
-      : row))
+    commitHeroSlides(heroSlideRows.map((row, rowIndex) => {
+      if (rowIndex !== index) return row
+      if (key !== 'type') return { ...row, [key]: value }
+      const templateSlide = (pageTemplate('home').hero.heroSlides || []).find((slide) => slide.type === value)
+      return templateSlide
+        ? { ...templateSlide, id: text(row.id) || crypto.randomUUID(), active: checked(row.active) }
+        : { ...row, type: value, durationSeconds: value === 'video' ? 12 : 8 }
+    }))
+  const updateHeroSlideArrayItem = (slideIndex: number, arrayKey: 'trustCards' | 'floatingLabels', itemIndex: number, key: 'title' | 'icon', value: unknown) => {
+    const slide = heroSlideRows[slideIndex]
+    const existing = Array.isArray(slide?.[arrayKey]) ? slide[arrayKey] as unknown[] : []
+    const items = existing.map((item, index) => index === itemIndex
+      ? { ...record(item), [key]: value }
+      : record(item))
+    updateHeroSlide(slideIndex, arrayKey, items)
+  }
   const addHeroSlide = () => {
     if (heroSlideRows.length >= 8) return
     const id = crypto.randomUUID()
@@ -337,11 +347,16 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
     else if (slidePanel?.index === target) setSlidePanel({ ...slidePanel, index })
   }
   const removeHeroSlide = (index: number) => {
-    if (text(heroSlideRows[index]?.id) === BUILTIN_DEFAULT_HERO_ID) return
     if (confirmRemove(`Slide ${index + 1}`)) {
       commitHeroSlides(heroSlideRows.filter((_, rowIndex) => rowIndex !== index))
       setSlidePanel(null)
     }
+  }
+  const resetHeroSlides = () => {
+    if (!window.confirm('Reset the homepage slideshow to the seeded default slides?')) return
+    const templateSlides = pageTemplate('home').hero.heroSlides || []
+    commitHeroSlides(templateSlides.map((slide) => JSON.parse(JSON.stringify(slide)) as Entry))
+    setSlidePanel(null)
   }
   const sectionsStepNumber = isHome ? 3 : 2
 
@@ -360,13 +375,14 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
     </section>
     {isHome && <section className={styles.pageEditorBlock}>
       <div className={styles.pageEditorBlockHead}><span>2</span><div><strong>Homepage banner slideshow</strong><small>These slides are the homepage hero. Add images or videos, or use the built-in default hero. An empty list or no active slides keeps the current default homepage slideshow.</small></div></div>
-      <CollectionToolbar count={heroSlideRows.length} noun="slide" addLabel="Add slide" disabled={disabled || heroSlideRows.length >= 8} onAdd={addHeroSlide} />
+      <CollectionToolbar count={heroSlideRows.length} noun="slide" addLabel="Add slide" disabled={disabled || heroSlideRows.length >= 8} onAdd={addHeroSlide}>
+        <button type="button" className={styles.itemAction} onClick={resetHeroSlides} disabled={disabled}>Reset to default</button>
+      </CollectionToolbar>
       <div className={styles.collectionList}>{heroSlideRows.map((row, index) => {
         const mode = slidePanel?.index === index ? slidePanel.mode : null
         const slideType = text(row.type) || 'image'
-        const isBuiltinDefault = text(row.id) === BUILTIN_DEFAULT_HERO_ID
         const slideTitle = slideType === 'default'
-          ? 'Money moves. Trust stays'
+          ? text(row.title) || 'Default hero'
           : slideType === 'video'
             ? text(row.title) || `Video slide ${index + 1}`
             : text(row.imageAlt) || `Image slide ${index + 1}`
@@ -384,14 +400,54 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
               <button type="button" className={styles.itemIconAction} title="Move slide down" onClick={() => moveHeroSlide(index, 1)} disabled={disabled || index === heroSlideRows.length - 1}><ChevronDown size={15} /></button>
               <button type="button" className={mode === 'edit' ? styles.itemActionActive : styles.itemAction} onClick={() => setSlidePanel(mode === 'edit' ? null : { index, mode: 'edit' })}><PencilLine size={15} /> {mode === 'edit' ? 'Close editor' : 'Edit'}</button>
               <button type="button" className={mode === 'preview' ? styles.itemActionActive : styles.itemAction} onClick={() => setSlidePanel(mode === 'preview' ? null : { index, mode: 'preview' })}><Eye size={15} /> Preview</button>
-              {!isBuiltinDefault && <button type="button" className={styles.itemIconDanger} title="Delete slide" onClick={() => removeHeroSlide(index)} disabled={disabled}><Trash2 size={15} /></button>}
+              <button type="button" className={styles.itemIconDanger} title="Delete slide" onClick={() => removeHeroSlide(index)} disabled={disabled}><Trash2 size={15} /></button>
             </div>
           </div>
           {mode === 'edit' && <div className={styles.collectionEditor}><div className={styles.formGrid}>
-            <label>Slide type<select value={slideType} onChange={(event) => updateHeroSlide(index, 'type', event.target.value)} disabled={disabled || isBuiltinDefault}>
+            <label>Slide type<select value={slideType} onChange={(event) => updateHeroSlide(index, 'type', event.target.value)} disabled={disabled}>
               <option value="image">Image banner</option><option value="video">Video</option><option value="default">Default hero</option>
             </select></label>
             <label>Duration (seconds)<input type="number" min={3} max={60} step={1} value={Number(row.durationSeconds ?? (slideType === 'video' ? 12 : 8))} onChange={(event) => updateHeroSlide(index, 'durationSeconds', Number(event.target.value))} disabled={disabled} /><small>Choose between 3 and 60 seconds.</small></label>
+            {slideType === 'default' && <>
+              <label>Headline<input value={text(row.title)} onChange={(event) => updateHeroSlide(index, 'title', event.target.value)} maxLength={220} disabled={disabled} /></label>
+              <label>Paragraph<textarea value={text(row.lead)} onChange={(event) => updateHeroSlide(index, 'lead', event.target.value)} maxLength={700} disabled={disabled} /></label>
+              <div className={styles.spanTwo}><label>Woman image</label><ImageUploadField value={text(row.image)} alt={text(row.imageAlt)} disabled={disabled} spec={homeHeroImageSpec} onChange={(url) => updateHeroSlide(index, 'image', url)} /></div>
+              <label className={styles.spanTwo}>Woman image description<input value={text(row.imageAlt)} onChange={(event) => updateHeroSlide(index, 'imageAlt', event.target.value)} maxLength={180} disabled={disabled} /><small>Required for accessibility.</small></label>
+              <label>Primary button label<input value={text(row.primaryButtonLabel)} onChange={(event) => updateHeroSlide(index, 'primaryButtonLabel', event.target.value)} maxLength={80} disabled={disabled} /></label>
+              <label>Primary button link<input value={text(row.primaryButtonHref)} onChange={(event) => updateHeroSlide(index, 'primaryButtonHref', event.target.value)} maxLength={500} placeholder="/services or https://example.com" disabled={disabled} /><small>Use an internal path or HTTPS URL.</small></label>
+              <label>Secondary button label<input value={text(row.secondaryButtonLabel)} onChange={(event) => updateHeroSlide(index, 'secondaryButtonLabel', event.target.value)} maxLength={80} disabled={disabled} /></label>
+              <label>Secondary button link<input value={text(row.secondaryButtonHref)} onChange={(event) => updateHeroSlide(index, 'secondaryButtonHref', event.target.value)} maxLength={500} placeholder="/locate-us or https://example.com" disabled={disabled} /><small>Use an internal path or HTTPS URL.</small></label>
+              <div className={styles.spanTwo}>
+                <strong>Trust cards</strong>
+                <div className={styles.formGrid}>
+                  {[0, 1, 2].map((cardIndex) => {
+                    const cards = Array.isArray(row.trustCards) ? row.trustCards as unknown[] : []
+                    const card = record(cards[cardIndex])
+                    return <div className={styles.spanTwo} key={`trust-card-${cardIndex}`}>
+                      <label>Card {cardIndex + 1} title<input value={text(card.title)} onChange={(event) => updateHeroSlideArrayItem(index, 'trustCards', cardIndex, 'title', event.target.value)} maxLength={80} disabled={disabled} /></label>
+                      <label>Card {cardIndex + 1} icon<select value={text(card.icon)} onChange={(event) => updateHeroSlideArrayItem(index, 'trustCards', cardIndex, 'icon', event.target.value)} disabled={disabled}>
+                        <option value="shield">Shield</option><option value="users">Users</option><option value="globe">Globe</option>
+                      </select></label>
+                    </div>
+                  })}
+                </div>
+              </div>
+              <div className={styles.spanTwo}>
+                <strong>Floating labels</strong>
+                <div className={styles.formGrid}>
+                  {[0, 1, 2].map((labelIndex) => {
+                    const labels = Array.isArray(row.floatingLabels) ? row.floatingLabels as unknown[] : []
+                    const label = record(labels[labelIndex])
+                    return <div className={styles.spanTwo} key={`floating-label-${labelIndex}`}>
+                      <label>Label {labelIndex + 1} text<input value={text(label.title)} onChange={(event) => updateHeroSlideArrayItem(index, 'floatingLabels', labelIndex, 'title', event.target.value)} maxLength={80} disabled={disabled} /></label>
+                      <label>Label {labelIndex + 1} icon<select value={text(label.icon)} onChange={(event) => updateHeroSlideArrayItem(index, 'floatingLabels', labelIndex, 'icon', event.target.value)} disabled={disabled}>
+                        <option value="globe">Globe</option><option value="shield">Shield</option><option value="badge">Badge / value</option>
+                      </select></label>
+                    </div>
+                  })}
+                </div>
+              </div>
+            </>}
             {slideType === 'image' && <>
               <div className={styles.spanTwo}><label>Banner image</label><ImageUploadField value={text(row.image)} alt={text(row.imageAlt)} disabled={disabled} spec={homeHeroSlideImageSpec} onChange={(url) => updateHeroSlide(index, 'image', url)} /></div>
               <label className={styles.spanTwo}>Image description<input value={text(row.imageAlt)} onChange={(event) => updateHeroSlide(index, 'imageAlt', event.target.value)} maxLength={180} placeholder="Describe the offer or scene shown in this banner" disabled={disabled} /><small>Required for accessibility and useful for search engines.</small></label>
@@ -408,6 +464,7 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
                 <option value="none">None</option><option value="light">Light</option><option value="medium">Medium</option><option value="strong">Strong (current)</option><option value="extra">Extra</option>
               </select></label>
               <label className={styles.switchLabel}><input type="checkbox" checked={row.showScrollDown === true} onChange={(event) => updateHeroSlide(index, 'showScrollDown', event.target.checked)} disabled={disabled} /> Show scroll-down prompt</label>
+              {row.showScrollDown === true && <label>Scroll-down text<input value={text(row.scrollDownLabel)} onChange={(event) => updateHeroSlide(index, 'scrollDownLabel', event.target.value)} maxLength={80} disabled={disabled} /></label>}
             </>}
           </div></div>}
           {mode === 'preview' && <div className={styles.collectionPreview}>
@@ -415,7 +472,7 @@ function PagesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
               ? <VideoSlidePreview row={row} />
               : slideType === 'image'
                 ? <div className={styles.heroImageSlidePreview}>{text(row.image) && <Image src={text(row.image)} alt={text(row.imageAlt)} fill sizes="800px" className="object-contain" />}</div>
-                : <div className={styles.defaultHeroSlidePreview}><span>Default hero slide</span><strong>Money moves. Trust stays</strong><p>The existing homepage hero design will be shown.</p></div>}
+                : <div className={styles.defaultHeroSlidePreview}><span>Default hero slide</span><strong>{text(row.title) || 'Default hero'}</strong><p>{text(row.lead)}</p></div>}
           </div>}
         </section>
       })}</div>

@@ -25,6 +25,13 @@ export type PageHeroSlide = {
   buttonHref?: string
   overlay?: 'none' | 'light' | 'medium' | 'strong' | 'extra'
   showScrollDown?: boolean
+  primaryButtonLabel?: string
+  primaryButtonHref?: string
+  secondaryButtonLabel?: string
+  secondaryButtonHref?: string
+  trustCards?: Array<{ title: string; icon: 'shield' | 'users' | 'globe' }>
+  floatingLabels?: Array<{ title: string; icon: 'globe' | 'shield' | 'badge' }>
+  scrollDownLabel?: string
 }
 
 export type PageHeroContent = {
@@ -116,7 +123,48 @@ type PageDefinition = {
 }
 
 export const websitePages: PageDefinition[] = [
-  { key: 'home', name: 'Home page', path: '/', hero: { eyebrow: '', title: 'Money moves. Trust stays', lead: "Exchange foreign currency and send money overseas through HME's nationwide network of 50+ locations.", image: '/images/hero-person.webp', imageAlt: 'HME customer ready to exchange or send money' } },
+  { key: 'home', name: 'Home page', path: '/', hero: { eyebrow: '', title: 'Money moves. Trust stays', lead: "Exchange foreign currency and send money overseas through HME's nationwide network of 50+ locations.", image: '/images/hero-person.webp', imageAlt: 'HME customer ready to exchange or send money', heroSlides: [
+    {
+      id: 'fallback-video',
+      type: 'video',
+      active: true,
+      durationSeconds: 12,
+      videoUrl: '/videos/hero-video.mp4',
+      videoWebmUrl: '/videos/hero-video.webm',
+      eyebrow: 'Hasani Munawarah Exchange',
+      title: 'Better rates for\nevery currency,\neverywhere you go',
+      lead: 'Fast, transparent and trusted since 1991 – at 50+ locations nationwide.',
+      buttonLabel: 'Check Rates',
+      buttonHref: '/rates',
+      overlay: 'strong',
+      showScrollDown: true,
+      scrollDownLabel: 'Scroll Down',
+    },
+    {
+      id: 'builtin-default-hero',
+      type: 'default',
+      active: true,
+      durationSeconds: 8,
+      title: 'Money moves. Trust stays',
+      lead: "Exchange foreign currency and send money overseas through HME's nationwide network of 50+ locations.",
+      image: '/images/hero-person-v6.webp',
+      imageAlt: 'HME representative holding foreign currency notes',
+      primaryButtonLabel: 'View Our Services',
+      primaryButtonHref: '#services',
+      secondaryButtonLabel: 'Find a Branch',
+      secondaryButtonHref: '/locate-us',
+      trustCards: [
+        { title: 'Licensed & regulated', icon: 'shield' },
+        { title: 'Trusted nationwide', icon: 'users' },
+        { title: '50+ locations', icon: 'globe' },
+      ],
+      floatingLabels: [
+        { title: 'Global Reach', icon: 'globe' },
+        { title: 'Secure Transfers', icon: 'shield' },
+        { title: 'Better Value', icon: 'badge' },
+      ],
+    },
+  ] } },
   { key: 'about', name: 'About Us', path: '/about', hero: { eyebrow: 'About Us', title: 'About Hasani Munawarah Exchange', lead: 'A trusted Malaysian money services business built on decades of experience, strong compliance standards, and a genuine commitment to serving our communities.', image: '/images/about-hero.jpg', imageAlt: 'HME LG-K08A branch counter' } },
   { key: 'currency-exchange', name: 'Currency Exchange', path: '/currency-exchange', hero: { eyebrow: 'Currency Exchange', title: 'Buy and sell foreign currency with confidence', lead: "Major and selected currencies are handled across HME's branch network, with indicative published rates when available, proper receipts and counter support.", image: '/images/currency-exchange-counter.webp', imageAlt: 'Currency exchange service at an HME counter' } },
   { key: 'money-transfer', name: 'International Money Transfer', path: '/money-transfer', hero: { eyebrow: 'International Money Transfer', title: 'Send money home, the trusted way', lead: 'HME Remit moves your money overseas with transparent rates, secure verification and support at every HME branch.', image: '/images/moneytransfer-counter.webp', imageAlt: 'International money transfer service at HME' } },
@@ -311,12 +359,45 @@ export function hydratePagePayload(key: string, payload: unknown): PageContentPa
   const missingBuiltInSections = template.sections.filter((section) =>
     section.kind === 'content-slot' && !savedSections.some((savedSection) => savedSection?.id === section.id),
   )
+  const savedHero = saved.hero && typeof saved.hero === 'object'
+    ? saved.hero as Partial<PageHeroContent>
+    : {}
+  const savedSlides = Array.isArray(savedHero.heroSlides) ? savedHero.heroSlides : null
+  let normalizedSlides: PageHeroSlide[]
+  if (!savedSlides || savedSlides.length === 0) {
+    normalizedSlides = template.hero.heroSlides || []
+  } else {
+    normalizedSlides = savedSlides.map((slide) => {
+      if (slide.type !== 'default') {
+        const templateSlide = template.hero.heroSlides?.find((candidate) => candidate.type === slide.type)
+        const templateDuration = templateSlide?.durationSeconds
+          || template.hero.heroSlides?.find((candidate) => candidate.type === 'default')?.durationSeconds
+        return {
+          ...templateSlide,
+          ...slide,
+          durationSeconds: slide.durationSeconds ?? templateDuration,
+        }
+      }
+      const templateDefault = template.hero.heroSlides?.find((candidate) => candidate.type === 'default')
+      return {
+        ...templateDefault,
+        ...slide,
+        trustCards: Array.isArray(slide.trustCards) && slide.trustCards.length === 3
+          ? slide.trustCards
+          : templateDefault?.trustCards,
+        floatingLabels: Array.isArray(slide.floatingLabels) && slide.floatingLabels.length === 3
+          ? slide.floatingLabels
+          : templateDefault?.floatingLabels,
+      }
+    })
+  }
   return {
     ...template,
     ...saved,
     hero: {
       ...template.hero,
-      ...(saved.hero || {}),
+      ...savedHero,
+      heroSlides: normalizedSlides,
     },
     sections: [...savedSections, ...missingBuiltInSections],
   }

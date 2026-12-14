@@ -10,6 +10,7 @@ import { getCmsPublishedSnapshot } from './cms-service'
 import type { GlobalContentPayload } from './global-content'
 import { globalContentTemplate } from './global-content'
 import type { PageContentPayload } from './page-content'
+import { hydratePagePayload } from './page-content'
 
 export type PublishedPromotion = {
   slug: string
@@ -408,10 +409,10 @@ export async function getPublishedContact() {
 export async function getPublishedPageContent(pageKey: string): Promise<PageContentPayload | null> {
   const snapshot = await getSnapshot()
   const pages = snapshot?.content?.pages
-  if (!pages || typeof pages !== 'object' || Array.isArray(pages)) return null
+  if (!pages || typeof pages !== 'object' || Array.isArray(pages)) return hydratePagePayload(pageKey, null)
   const payload = (pages as Record<string, unknown>)[pageKey]
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null
-  return payload as PageContentPayload
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return hydratePagePayload(pageKey, null)
+  return hydratePagePayload(pageKey, payload)
 }
 
 export async function getPublishedGlobalContent(): Promise<GlobalContentPayload> {

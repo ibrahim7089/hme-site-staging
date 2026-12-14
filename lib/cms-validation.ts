@@ -21,6 +21,7 @@ const cmsImage = z.string().trim().max(1000).refine((value) =>
 
 const cmsVideo = z.string().trim().max(1000).refine((value) =>
   value === '' ||
+  /^\/videos\/[^?#]+$/.test(value) ||
   /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(value),
 'Use a video uploaded through the CMS')
 
@@ -270,7 +271,29 @@ const heroSlide = z.object({
   buttonHref: heroButtonLink.optional().default(''),
   overlay: z.enum(['none', 'light', 'medium', 'strong', 'extra']).optional().default('strong'),
   showScrollDown: z.boolean().optional().default(false),
+  primaryButtonLabel: z.string().trim().max(80).optional().default(''),
+  primaryButtonHref: heroButtonLink.optional().default(''),
+  secondaryButtonLabel: z.string().trim().max(80).optional().default(''),
+  secondaryButtonHref: heroButtonLink.optional().default(''),
+  trustCards: z.array(z.object({
+    title: z.string().trim().max(80),
+    icon: z.enum(['shield', 'users', 'globe']),
+  }).strict()).length(3).optional(),
+  floatingLabels: z.array(z.object({
+    title: z.string().trim().max(80),
+    icon: z.enum(['globe', 'shield', 'badge']),
+  }).strict()).length(3).optional(),
+  scrollDownLabel: z.string().trim().max(80).optional().default(''),
 }).strict().superRefine((slide, ctx) => {
+  if (slide.type === 'default') {
+    if (!slide.image) ctx.addIssue({ code: 'custom', path: ['image'], message: 'Upload the default hero woman image' })
+    if (!slide.imageAlt) ctx.addIssue({ code: 'custom', path: ['imageAlt'], message: 'Describe the default hero woman image for accessibility' })
+    if (!slide.title) ctx.addIssue({ code: 'custom', path: ['title'], message: 'Add a default hero headline' })
+    if (!slide.primaryButtonLabel || !slide.primaryButtonHref) ctx.addIssue({ code: 'custom', path: ['primaryButtonLabel'], message: 'Add both primary button label and link' })
+    if (!slide.secondaryButtonLabel || !slide.secondaryButtonHref) ctx.addIssue({ code: 'custom', path: ['secondaryButtonLabel'], message: 'Add both secondary button label and link' })
+    if (!slide.trustCards || slide.trustCards.length !== 3) ctx.addIssue({ code: 'custom', path: ['trustCards'], message: 'Add exactly three trust cards' })
+    if (!slide.floatingLabels || slide.floatingLabels.length !== 3) ctx.addIssue({ code: 'custom', path: ['floatingLabels'], message: 'Add exactly three floating labels' })
+  }
   if (slide.type === 'image') {
     if (!slide.image) ctx.addIssue({ code: 'custom', path: ['image'], message: 'Upload a slide image' })
     if (!slide.imageAlt) ctx.addIssue({ code: 'custom', path: ['imageAlt'], message: 'Describe the banner image for accessibility' })

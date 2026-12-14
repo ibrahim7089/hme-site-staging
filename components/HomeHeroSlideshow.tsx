@@ -1,42 +1,46 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
-import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
+import {
+  ArrowDownToLine,
+  ArrowRight,
+  BadgeDollarSign,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Globe2,
+  MapPin,
+  Pause,
+  Play,
+  ShieldCheck,
+  UsersRound,
+} from "lucide-react";
 import type { PageHeroSlide } from "@/lib/page-content";
 
-const FALLBACK_SLIDES: PageHeroSlide[] = [
-  {
-    id: "fallback-video",
-    type: "video",
-    active: true,
-    durationSeconds: 12,
-    videoUrl: "/videos/hero-video.mp4",
-    videoWebmUrl: "/videos/hero-video.webm",
-    eyebrow: "Hasani Munawarah Exchange",
-    title: "Better rates for\nevery currency,\neverywhere you go",
-    lead: "Fast, transparent and trusted since 1991 – at 50+ locations nationwide.",
-    buttonLabel: "Check Rates",
-    buttonHref: "/rates",
-    overlay: "strong",
-    showScrollDown: true,
-  },
-  { id: "fallback-default", type: "default", active: true, durationSeconds: 8 },
-];
+const trustIcons = {
+  shield: ShieldCheck,
+  users: UsersRound,
+  globe: Globe2,
+};
+
+const floatingIcons = {
+  globe: Globe2,
+  shield: ShieldCheck,
+  badge: BadgeDollarSign,
+};
 
 function slideDuration(slide: PageHeroSlide) {
-  const seconds = slide.durationSeconds ?? (slide.type === "video" ? 12 : 8);
-  return seconds * 1000;
+  return slide.durationSeconds ? slide.durationSeconds * 1000 : 0;
 }
 
 export default function HomeHeroSlideshow({
   slides,
-  defaultHero,
 }: {
   slides: PageHeroSlide[];
-  defaultHero: ReactNode;
 }) {
-  const displayedSlides = slides.length > 0 ? slides : FALLBACK_SLIDES;
+  const displayedSlides = slides;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -126,7 +130,140 @@ export default function HomeHeroSlideshow({
             inert={!isActive}
           >
             {type === "default" ? (
-              defaultHero
+              <section className="absolute inset-0 min-h-[800px] overflow-hidden bg-navy-deep text-white sm:min-h-[820px] md:min-h-[max(700px,100svh)] xl:min-h-[max(720px,100svh)]">
+                <div className="hero-grid absolute inset-0 opacity-35" aria-hidden="true" />
+                <div className="hero-premium-glow absolute inset-0" aria-hidden="true" />
+                <div className="hero-wave hero-wave-back" aria-hidden="true" />
+                <div className="hero-wave hero-wave-front" aria-hidden="true" />
+
+                <svg
+                  aria-hidden="true"
+                  className="hero-network absolute left-[31%] top-[2%] z-[1] hidden h-[72%] w-[54%] opacity-25 md:block"
+                  viewBox="0 0 760 520"
+                  fill="none"
+                >
+                  <path d="M36 315C178 65 502 42 714 162" stroke="#BBD7FF" strokeWidth="1.2" />
+                  <path d="M28 355C206 135 490 119 730 232" stroke="#BBD7FF" strokeWidth="1" />
+                  <path d="M85 404C245 222 497 206 708 302" stroke="#BBD7FF" strokeWidth="0.8" />
+                  <path d="M169 54C294 145 365 265 388 474" stroke="#BBD7FF" strokeWidth="0.8" />
+                  <path d="M392 25C431 147 432 302 384 482" stroke="#BBD7FF" strokeWidth="0.8" />
+                  <path d="M597 72C493 164 427 285 386 479" stroke="#BBD7FF" strokeWidth="0.8" />
+                  {[
+                    [36, 315],
+                    [169, 54],
+                    [388, 474],
+                    [597, 72],
+                    [714, 162],
+                    [730, 232],
+                  ].map(([cx, cy]) => (
+                    <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="4" fill="#E7F1FF" />
+                  ))}
+                </svg>
+
+                {slide.image && (
+                  <Image
+                    src={slide.image}
+                    alt={slide.imageAlt || ""}
+                    priority
+                    quality={95}
+                    width={1200}
+                    height={1500}
+                    sizes="(max-width: 767px) 88vw, (max-width: 1279px) 43vw, 39vw"
+                    className="hero-person-static absolute bottom-0 right-[-18%] z-[4] h-[48%] w-auto max-w-none object-contain object-bottom sm:right-[-2%] sm:h-[51%] md:right-[-2%] md:h-[84%] lg:right-[2%] lg:h-[89%] xl:right-[6%] xl:h-[92%]"
+                  />
+                )}
+
+                <div className="wrap relative z-10 flex min-h-[800px] items-start pt-[126px] pb-[400px] sm:min-h-[820px] sm:pb-[420px] md:min-h-[max(700px,100svh)] md:items-center md:pt-[96px] md:pb-[148px] xl:min-h-[max(720px,100svh)]">
+                  <div className="hero-copy max-w-[640px] md:w-[51%] lg:w-[50%]">
+                    {slide.title && (
+                      <h1 className="hero-headline max-w-[9.5ch] whitespace-pre-line text-[clamp(45px,6.2vw,76px)] font-extrabold leading-[0.98] tracking-[-0.055em] [word-spacing:0.06em]">
+                        {slide.title}
+                      </h1>
+                    )}
+                    {slide.lead && (
+                      <p className="mt-6 max-w-[535px] text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
+                        {slide.lead}
+                      </p>
+                    )}
+
+                    <div className="mt-8 flex flex-wrap gap-3">
+                      {slide.primaryButtonLabel && slide.primaryButtonHref && (
+                        <a href={slide.primaryButtonHref} className="btn-red min-w-[190px]">
+                          {slide.primaryButtonLabel}
+                          <ArrowRight className="h-4 w-4" />
+                        </a>
+                      )}
+                      {slide.secondaryButtonLabel && slide.secondaryButtonHref && (
+                        <Link href={slide.secondaryButtonHref} className="btn-ghost min-w-[170px] backdrop-blur">
+                          {slide.secondaryButtonLabel}
+                          <MapPin className="h-4 w-4" />
+                        </Link>
+                      )}
+                    </div>
+
+                    {slide.trustCards && slide.trustCards.length > 0 && (
+                      <ul
+                        className="hero-assurance-rail mt-9 hidden w-[570px] grid-cols-3 overflow-hidden lg:grid xl:w-[650px]"
+                        aria-label="Why customers trust HME"
+                      >
+                        {slide.trustCards.map((card) => {
+                          const Icon = trustIcons[card.icon];
+                          return (
+                            <li
+                              key={`${card.icon}-${card.title}`}
+                              className="hero-assurance-item group relative flex min-h-[110px] min-w-0 flex-col items-center justify-center gap-3 px-[18px] py-4 text-center xl:px-5"
+                            >
+                              <span className="hero-assurance-seal grid h-11 w-11 flex-none place-items-center rounded-full">
+                                <Icon className="h-5 w-5 text-[#D5E9FF]" strokeWidth={1.9} />
+                              </span>
+                              <b className="hero-assurance-title block font-display text-[14px] font-extrabold capitalize leading-[1.15] tracking-[-0.025em] text-white xl:text-[15px]">
+                                {card.title}
+                              </b>
+                              <span
+                                className="absolute bottom-0 left-4 right-4 h-px origin-left scale-x-0 bg-gradient-to-r from-[#70B7FF] to-transparent transition-transform duration-300 group-hover:scale-x-100"
+                                aria-hidden="true"
+                              />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+
+                {slide.floatingLabels && slide.floatingLabels.length > 0 && (
+                  <div className="absolute right-[3%] top-[60%] z-[8] w-[220px] sm:right-[4%] sm:w-[245px] md:right-[2.5%] md:top-[148px]">
+                    <div className="flex flex-col gap-4 sm:gap-6">
+                      {slide.floatingLabels.map((label) => {
+                        const Icon = floatingIcons[label.icon];
+                        return (
+                          <div
+                            key={`${label.icon}-${label.title}`}
+                            className="hero-benefit-item flex w-full items-center gap-2.5 sm:gap-3.5"
+                          >
+                            <span className="hero-benefit-icon grid h-10 w-10 flex-none place-items-center rounded-full border border-white/70 bg-white/95 shadow-[0_9px_25px_rgba(7,30,68,0.2)] sm:h-11 sm:w-11">
+                              <Icon className="hero-benefit-glyph h-[18px] w-[18px] text-navy sm:h-[19px] sm:w-[19px]" strokeWidth={1.9} />
+                            </span>
+                            <b className="hero-benefit-title block whitespace-nowrap font-display text-[17px] font-extrabold leading-none tracking-[-0.025em] sm:text-[18px]">
+                              {label.title}
+                            </b>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {slide.primaryButtonHref && (
+                  <a
+                    href={slide.primaryButtonHref}
+                    aria-label="Explore HME services"
+                    className="absolute bottom-5 right-5 z-20 hidden h-12 w-12 place-items-center rounded-full border border-white/15 bg-navy/55 text-white/80 backdrop-blur transition hover:bg-white/15 hover:text-white md:grid"
+                  >
+                    <ArrowDownToLine className="h-5 w-5" />
+                  </a>
+                )}
+              </section>
             ) : type === "image" ? (
               slide.image ? (
                 <div className="absolute inset-0 bg-navy-deep">
@@ -157,7 +294,7 @@ export default function HomeHeroSlideshow({
                 </video>
                 {slide.overlay !== "none" && (
                   <div
-                    className={`homepage-video-overlay homepage-video-overlay-${slide.overlay || "strong"} pointer-events-none absolute inset-0 z-[1]`}
+                    className={`homepage-video-overlay homepage-video-overlay-${slide.overlay} pointer-events-none absolute inset-0 z-[1]`}
                     aria-hidden="true"
                   />
                 )}
@@ -191,7 +328,7 @@ export default function HomeHeroSlideshow({
                     aria-label="Scroll down"
                     className="absolute bottom-[154px] left-1/2 z-10 flex -translate-x-1/2 flex-col items-center whitespace-nowrap text-[15px] text-white transition hover:text-white md:bottom-[92px]"
                   >
-                    Scroll Down
+                    {slide.scrollDownLabel || ""}
                     <ChevronDown className="homepage-scroll-arrow mt-2 h-4 w-[26px]" aria-hidden="true" />
                   </a>
                 )}
