@@ -12,8 +12,6 @@ import {
   ChevronRight,
   Globe2,
   MapPin,
-  Pause,
-  Play,
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
@@ -42,7 +40,6 @@ export default function HomeHeroSlideshow({
 }) {
   const displayedSlides = slides;
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
@@ -60,12 +57,12 @@ export default function HomeHeroSlideshow({
   }, []);
 
   useEffect(() => {
-    if (count <= 1 || paused || reducedMotion) return;
+    if (count <= 1 || reducedMotion) return;
     const timer = window.setTimeout(() => {
       setActive((current) => (current + 1) % count);
     }, slideDuration(displayedSlides[active]));
     return () => window.clearTimeout(timer);
-  }, [active, count, displayedSlides, paused, reducedMotion]);
+  }, [active, count, displayedSlides, reducedMotion]);
 
   useEffect(() => {
     videoRefs.current.forEach((video, index) => {
@@ -339,46 +336,39 @@ export default function HomeHeroSlideshow({
       })}
 
       {count > 1 && (
-        <div className="absolute bottom-[84px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 md:bottom-[26px]" role="group" aria-label="Slideshow controls">
+        <div
+          className="absolute bottom-[84px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/20 bg-navy-deep/70 px-2.5 py-2 shadow-lg shadow-navy-deep/20 backdrop-blur-md md:bottom-[26px]"
+          role="group"
+          aria-label="Slideshow controls"
+        >
           <button
             type="button"
             onClick={showPrevious}
             aria-label="Previous slide"
-            className="grid h-[42px] w-[42px] place-items-center rounded-full border border-white/35 bg-navy-deep/80 text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <ChevronLeft className="h-6 w-6" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
-          <button
-            type="button"
-            onClick={() => setPaused((current) => !current)}
-            aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-            aria-pressed={paused}
-            className="grid h-[42px] w-[42px] place-items-center rounded-full border border-white/35 bg-navy-deep/80 text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {paused ? <Play className="ml-0.5 h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
-          </button>
-          <div className="flex items-center gap-2 rounded-full border border-white/25 bg-navy-deep/80 px-3 py-2.5 backdrop-blur" role="tablist" aria-label="Choose a slide">
-            {displayedSlides.map((slide, index) => (
-              <button
-                key={slide.id || `dot-${index}`}
-                type="button"
-                role="tab"
-                aria-selected={active === index}
-                aria-label={`Show slide ${index + 1}${slide.title ? `: ${slide.title.replace(/\s+/g, " ")}` : ""}`}
-                onClick={() => setActive(index)}
-                className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${
-                  active === index ? "w-[34px] bg-brand-red" : "w-2.5 bg-white/50 hover:bg-white/80"
-                }`}
+          <div className="min-w-[72px] px-1 text-center" aria-hidden="true">
+            <div className="flex items-baseline justify-center gap-1 font-display tabular-nums">
+              <span className="text-sm font-bold text-white">{String(active + 1).padStart(2, "0")}</span>
+              <span className="text-[11px] text-white/50">/</span>
+              <span className="text-[11px] text-white/65">{String(count).padStart(2, "0")}</span>
+            </div>
+            <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-brand-red transition-[width] duration-500"
+                style={{ width: `${((active + 1) / count) * 100}%` }}
               />
-            ))}
+            </div>
           </div>
           <button
             type="button"
             onClick={showNext}
             aria-label="Next slide"
-            className="grid h-[42px] w-[42px] place-items-center rounded-full border border-white/35 bg-navy-deep/80 text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
       )}
