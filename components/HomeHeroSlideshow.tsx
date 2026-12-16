@@ -166,7 +166,7 @@ export default function HomeHeroSlideshow({
                     width={1200}
                     height={1500}
                     sizes="(max-width: 767px) 88vw, (max-width: 1279px) 43vw, 39vw"
-                    className="hero-person-static absolute bottom-0 right-[-18%] z-[4] h-[48%] w-auto max-w-none object-contain object-bottom sm:right-[-2%] sm:h-[51%] md:right-[-2%] md:h-[84%] lg:right-[2%] lg:h-[89%] xl:right-[6%] xl:h-[92%]"
+                    className="hero-person-static absolute bottom-0 right-[-12%] z-[4] h-[48%] w-auto max-w-none object-contain object-bottom sm:right-[2%] sm:h-[51%] md:right-[2%] md:h-[84%] lg:right-[6%] lg:h-[89%] xl:right-[12%] xl:h-[92%]"
                   />
                 )}
 
@@ -229,7 +229,7 @@ export default function HomeHeroSlideshow({
                 </div>
 
                 {slide.floatingLabels && slide.floatingLabels.length > 0 && (
-                  <div className="absolute right-[3%] top-[60%] z-[8] w-[220px] sm:right-[4%] sm:w-[245px] md:right-[2.5%] md:top-[148px]">
+                  <div className="absolute right-[2%] top-[56%] z-[8] w-[220px] sm:right-[3%] sm:w-[245px] md:right-[34%] md:top-[160px] lg:right-[33%] xl:right-[32%]">
                     <div className="flex flex-col gap-4 sm:gap-6">
                       {slide.floatingLabels.map((label) => {
                         const Icon = floatingIcons[label.icon];
