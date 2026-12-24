@@ -76,6 +76,26 @@
   animation: homepage-bounce 1.6s infinite;
 }
 
+.homepage-slideshow-control {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(6, 36, 95, 0.45);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  transition: background-color 180ms ease;
+}
+
+.homepage-slideshow-control:hover {
+  background: rgba(6, 36, 95, 0.78);
+}
+
+.homepage-slideshow-control:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 .hero-wave {
   position: absolute;
   z-index: 2;
@@ -315,6 +335,11 @@
 }
 
 @media (max-width: 767px) {
+  .homepage-slideshow-control {
+    width: 36px;
+    height: 36px;
+  }
+
   .hero-premium-glow {
     background:
       radial-gradient(circle at 80% 77%, rgba(54, 125, 220, 0.4), transparent 34%),
@@ -409,6 +434,7 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .homepage-slideshow-slide,
+  .homepage-slideshow-control,
   .homepage-scroll-arrow,
   .hero-copy,
   .hero-headline,

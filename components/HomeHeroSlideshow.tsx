@@ -41,6 +41,8 @@ export default function HomeHeroSlideshow({
   const displayedSlides = slides;
   const [active, setActive] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDocumentVisible, setIsDocumentVisible] = useState(true);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
   const count = displayedSlides.length;
@@ -57,12 +59,19 @@ export default function HomeHeroSlideshow({
   }, []);
 
   useEffect(() => {
-    if (count <= 1 || reducedMotion) return;
+    const updateVisibility = () => setIsDocumentVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (count <= 1 || reducedMotion || isHovered || !isDocumentVisible) return;
     const timer = window.setTimeout(() => {
       setActive((current) => (current + 1) % count);
     }, slideDuration(displayedSlides[active]));
     return () => window.clearTimeout(timer);
-  }, [active, count, displayedSlides, reducedMotion]);
+  }, [active, count, displayedSlides, isDocumentVisible, isHovered, reducedMotion]);
 
   useEffect(() => {
     videoRefs.current.forEach((video, index) => {
@@ -106,6 +115,12 @@ export default function HomeHeroSlideshow({
       }}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") setIsHovered(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "touch") setIsHovered(false);
+      }}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -166,11 +181,11 @@ export default function HomeHeroSlideshow({
                     width={1200}
                     height={1500}
                     sizes="(max-width: 767px) 88vw, (max-width: 1279px) 43vw, 39vw"
-                    className="hero-person-static absolute bottom-0 right-[-12%] z-[4] h-[48%] w-auto max-w-none object-contain object-bottom sm:right-[2%] sm:h-[51%] md:right-[2%] md:h-[84%] lg:right-[6%] lg:h-[89%] xl:right-[12%] xl:h-[92%]"
+                    className="hero-person-static absolute bottom-0 right-[56px] z-[4] h-[48%] w-auto max-w-none object-contain object-bottom sm:right-[76px] sm:h-[51%] md:right-[76px] md:h-[84%] lg:right-[8%] lg:h-[89%] xl:right-[12%] xl:h-[92%]"
                   />
                 )}
 
-                <div className="wrap relative z-10 flex min-h-[800px] items-start pt-[126px] pb-[400px] sm:min-h-[820px] sm:pb-[420px] md:min-h-[max(700px,100svh)] md:items-center md:pt-[96px] md:pb-[148px] xl:min-h-[max(720px,100svh)]">
+                <div className="wrap relative z-10 flex min-h-[800px] items-start px-[56px] pt-[126px] pb-[400px] sm:min-h-[820px] sm:px-[76px] sm:pb-[420px] md:min-h-[max(700px,100svh)] md:items-center md:pt-[96px] md:pb-[148px] xl:min-h-[max(720px,100svh)]">
                   <div className="hero-copy max-w-[640px] md:w-[51%] lg:w-[50%]">
                     {slide.title && (
                       <h1 className="hero-headline max-w-[9.5ch] whitespace-pre-line text-[clamp(45px,6.2vw,76px)] font-extrabold leading-[0.98] tracking-[-0.055em] [word-spacing:0.06em]">
@@ -229,7 +244,7 @@ export default function HomeHeroSlideshow({
                 </div>
 
                 {slide.floatingLabels && slide.floatingLabels.length > 0 && (
-                  <div className="absolute right-[2%] top-[56%] z-[8] w-[220px] sm:right-[3%] sm:w-[245px] md:right-[34%] md:top-[160px] lg:right-[33%] xl:right-[32%]">
+                  <div className="absolute right-[56px] top-[56%] z-[8] w-[220px] sm:right-[76px] sm:w-[245px] md:right-[34%] md:top-[160px] lg:right-[33%] xl:right-[32%]">
                     <div className="flex flex-col gap-4 sm:gap-6">
                       {slide.floatingLabels.map((label) => {
                         const Icon = floatingIcons[label.icon];
@@ -295,7 +310,7 @@ export default function HomeHeroSlideshow({
                     aria-hidden="true"
                   />
                 )}
-                <div className="relative z-10 w-full px-[clamp(20px,8%,110px)] py-[84px]">
+                <div className="relative z-10 w-full px-[clamp(56px,8%,110px)] py-[84px] md:px-[clamp(76px,8%,110px)]">
                   <div className="max-w-[880px]">
                     {slide.eyebrow && (
                       <p className="eyebrow mb-[18px] text-[15px] tracking-[0.8px] text-[#ff6b7d] before:hidden">
@@ -336,41 +351,24 @@ export default function HomeHeroSlideshow({
       })}
 
       {count > 1 && (
-        <div
-          className="absolute bottom-[84px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/20 bg-navy-deep/70 px-2.5 py-2 shadow-lg shadow-navy-deep/20 backdrop-blur-md md:bottom-[26px]"
-          role="group"
-          aria-label="Slideshow controls"
-        >
+        <>
           <button
             type="button"
             onClick={showPrevious}
             aria-label="Previous slide"
-            className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="homepage-slideshow-control absolute left-4 top-1/2 z-20 grid -translate-y-1/2 place-items-center md:left-5"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
-          <div className="min-w-[72px] px-1 text-center" aria-hidden="true">
-            <div className="flex items-baseline justify-center gap-1 font-display tabular-nums">
-              <span className="text-sm font-bold text-white">{String(active + 1).padStart(2, "0")}</span>
-              <span className="text-[11px] text-white/50">/</span>
-              <span className="text-[11px] text-white/65">{String(count).padStart(2, "0")}</span>
-            </div>
-            <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-white/20" aria-hidden="true">
-              <div
-                className="h-full rounded-full bg-brand-red transition-[width] duration-500"
-                style={{ width: `${((active + 1) / count) * 100}%` }}
-              />
-            </div>
-          </div>
           <button
             type="button"
             onClick={showNext}
             aria-label="Next slide"
-            className="grid h-9 w-9 place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="homepage-slideshow-control absolute right-4 top-1/2 z-20 grid -translate-y-1/2 place-items-center md:right-5"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
-        </div>
+        </>
       )}
       <p className="sr-only" aria-live="polite">
         Slide {active + 1} of {count}{displayedSlides[active]?.title ? `: ${displayedSlides[active].title}` : ""}
