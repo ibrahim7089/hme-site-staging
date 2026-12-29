@@ -16,7 +16,9 @@ type Tab = "fx" | "remittance";
 type RatesTabsProps = {
   rates: Rate[];
   transferRates: TransferRate[];
-  branches: Array<Pick<Branch, "id" | "name" | "state"> & { kind: string }>;
+  branches: Branch[];
+  perBranchBranches: Branch[];
+  initialBranchId?: string;
   lastUpdated?: string | null;
   disclaimerText?: string | null;
   settings: Record<string, string>;
@@ -26,6 +28,8 @@ export default function RatesTabs({
   rates: popularRates,
   transferRates,
   branches,
+  perBranchBranches,
+  initialBranchId = "",
   lastUpdated = null,
   disclaimerText = "",
   settings,
@@ -48,20 +52,21 @@ export default function RatesTabs({
   return (
     <section className="py-14 md:py-16">
       <div className="wrap">
-        <div className="mb-8 flex gap-1 overflow-x-auto border-b border-line">
+        <div className="mb-8 inline-flex max-w-full gap-1 rounded-full bg-cloud p-1" role="tablist" aria-label="Rate type">
           {([
-            { id: "fx", label: "Currency Exchange Rates" },
-            { id: "remittance", label: "Money Transfer Rates" },
+            { id: "fx", label: "Currency Exchange" },
+            { id: "remittance", label: "Money Transfer" },
           ] as const).map(({ id, label }) => (
             <button
               key={id}
               type="button"
+              role="tab"
+              aria-selected={active === id}
               onClick={() => setActive(id)}
-              aria-pressed={active === id}
-              className={`-mb-px whitespace-nowrap border-b-2 px-4 pb-3 pt-1 text-sm font-semibold transition ${
+              className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-bold transition ${
                 active === id
-                  ? "border-brand-blue text-brand-blue"
-                  : "border-transparent text-slate2 hover:text-navy"
+                  ? "bg-navy text-white shadow-soft"
+                  : "text-slate2 hover:text-navy"
               }`}
             >
               {label}
@@ -72,6 +77,9 @@ export default function RatesTabs({
         {active === "fx" && (
           <BranchRatesTable
             branches={branches}
+            perBranchBranches={perBranchBranches}
+            initialBranchId={initialBranchId}
+            defaultBranchId={settings.default_branch_id}
             fallbackRates={popularRates}
             buyLabel={settings.buy_label}
             sellLabel={settings.sell_label}

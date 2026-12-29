@@ -2,12 +2,13 @@ import Link from "next/link";
 import SectionHeading from "./SectionHeading";
 import BranchRatesTable from "./BranchRatesTable";
 import { getPublishedBranches, getPublishedRates } from "@/lib/cms";
-import { getPublicRateSettings } from "@/lib/rate-management";
+import { getPublicBranchOptions, getPublicRateSettings } from "@/lib/rate-management";
 
 export default async function RateWidget() {
-  const [published, branches, settings] = await Promise.all([
+  const [published, branches, perBranchBranches, settings] = await Promise.all([
     getPublishedRates(),
     getPublishedBranches(),
+    getPublicBranchOptions(),
     getPublicRateSettings(),
   ]);
   return (
@@ -17,7 +18,10 @@ export default async function RateWidget() {
           lead="Review published buy and sell rates, then confirm the final rate with your chosen branch." />
         <div className="mt-9">
           <BranchRatesTable
-            branches={branches.map(({ id, name, state, kind }) => ({ id, name, state, kind: kind || 'branch' }))}
+            branches={branches}
+            perBranchBranches={perBranchBranches}
+            defaultBranchId={settings.default_branch_id}
+            maxItems={6}
             fallbackRates={published.rates}
             buyLabel={settings.buy_label}
             sellLabel={settings.sell_label}

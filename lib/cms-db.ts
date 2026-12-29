@@ -466,6 +466,7 @@ const defaultRateCurrencies = [
 const defaultRateSettings = [
   ['big_change_warning_percent', '3'],
   ['stale_after_hours', '24'],
+  ['default_branch_id', ''],
   ['buy_label', 'We Buy'],
   ['sell_label', 'We Sell'],
   ['helper_text', 'Buy is what HME pays the customer; sell is what the customer pays HME.'],

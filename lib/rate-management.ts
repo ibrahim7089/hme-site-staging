@@ -10,6 +10,7 @@ export type RateSettings = Record<string, string>
 const defaultSettings: RateSettings = {
   big_change_warning_percent: '3',
   stale_after_hours: '24',
+  default_branch_id: '',
   buy_label: 'We Buy',
   sell_label: 'We Sell',
   helper_text: 'Buy is what HME pays the customer; sell is what the customer pays HME.',
@@ -179,7 +180,7 @@ export async function getPublicBranchRates(branchId: string) {
   return unstable_cache(
     () => readPublicRates(branchId),
     ['hme-branch-rates-v1', branchId],
-    { revalidate: 300, tags: [CMS_TAG, RATES_TAG] },
+    { revalidate: 30, tags: [CMS_TAG, RATES_TAG] },
   )()
 }
 
@@ -188,6 +189,28 @@ export async function getPublicRateSettings() {
   const db = await ensureCmsSchema()
   const result = await db.execute('SELECT key, value FROM rate_settings')
   return mapSettings(result.rows as unknown as Array<Record<string, unknown>>)
+}
+
+export async function getPublicBranchOptions() {
+  if (!isCmsConfigured()) return []
+  const db = await ensureCmsSchema()
+  const result = await db.execute({
+    sql: `SELECT DISTINCT br.branch_id
+      FROM rate_branch br
+      JOIN rate_items i ON i.id = br.rate_item_id
+      JOIN rate_currencies c ON c.code = i.currency_code
+    LEFT JOIN rate_base b ON b.rate_item_id = i.id
+      WHERE br.enabled = 1 AND i.active = 1 AND c.active = 1
+      AND (
+        (br.is_override = 1 AND br.buy IS NOT NULL AND br.sell IS NOT NULL)
+        OR (COALESCE(br.is_override, 0) = 0 AND b.buy IS NOT NULL AND b.sell IS NOT NULL)
+      )
+      ORDER BY br.branch_id`,
+  })
+  const ids = new Set(result.rows.map((row) => String(row.branch_id)))
+  if (!ids.size) return []
+  const branches = await getPublishedBranches()
+  return branches.filter((branch) => ids.has(branch.id))
 }
 
 export { validDecimal }

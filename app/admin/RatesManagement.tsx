@@ -678,6 +678,7 @@ export default function RatesManagement({ canManage }: { canManage: boolean }) {
           {[
             ['big_change_warning_percent', 'Big change warning (%)'],
             ['stale_after_hours', 'Stale after (hours)'],
+            ['default_branch_id', 'Default branch ID'],
             ['buy_label', 'Buy column label'],
             ['sell_label', 'Sell column label'],
             ['helper_text', 'Buy/sell helper text'],

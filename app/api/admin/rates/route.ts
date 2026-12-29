@@ -807,7 +807,7 @@ export async function POST(request: Request) {
 
     if (action === 'save-settings') {
       const values = body.settings && typeof body.settings === 'object' ? body.settings as Record<string, unknown> : {}
-      const keys = ['big_change_warning_percent', 'stale_after_hours', 'buy_label', 'sell_label', 'helper_text', 'branch_helper_text', 'disclaimer_text']
+      const keys = ['big_change_warning_percent', 'stale_after_hours', 'default_branch_id', 'buy_label', 'sell_label', 'helper_text', 'branch_helper_text', 'disclaimer_text']
       for (const key of keys) {
         if (typeof values[key] !== 'string' || (key.endsWith('_percent') || key.endsWith('_hours')
           ? !/^\d+(?:\.\d{1,2})?$/.test(values[key] as string)
