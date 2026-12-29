@@ -1,4 +1,6 @@
 export type Branch = {
+  id: string;
+  kind?: "branch" | "agent";
   name: string;
   state: string;
   address: string;
@@ -54,6 +56,7 @@ export const states = [
 
 export const branches: Branch[] = [
   {
+    id: "nz-klcc-jalan-ampang",
     name: "NZ KLCC Jalan Ampang",
     state: "Kuala Lumpur",
     address: "HME Currency Exchange @ NZ Curry House KLCC, Lot 42, Jalan Ampang, Kampung Baru, 50450 Kuala Lumpur",
@@ -65,6 +68,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/nz-klcc-jalan-ampang.webp",
   },
   {
+    id: "bukit-bintang",
     name: "Bukit Bintang",
     state: "Kuala Lumpur",
     address: "Hotel Ambassador, 44, Jalan Sultan Ismail, 50250 Kuala Lumpur",
@@ -76,6 +80,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/bukit-bintang.webp",
   },
   {
+    id: "giant-setapak",
     name: "Giant Setapak",
     state: "Kuala Lumpur",
     address: "Lot G07, Giant Hypermarket Setapak, No. 5, Jalan Kilang Off Jalan Genting Kelang, Taman Danau Kota, 53300 Setapak, Kuala Lumpur",
@@ -87,6 +92,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/giant-setapak.webp",
   },
   {
+    id: "menara-kuala-lumpur",
     name: "Menara Kuala Lumpur",
     state: "Kuala Lumpur",
     address: "Menara Kuala Lumpur, No. 2 Jalan Puncak Off Jalan P.Ramlee, 50250 Kuala Lumpur",
@@ -98,6 +104,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/menara-kuala-lumpur.webp",
   },
   {
+    id: "rampai-business-park",
     name: "Rampai Business Park",
     state: "Kuala Lumpur",
     address: "Hasani Books, 2 Jalan Rampai Niaga 4, Rampai Business Park, Setapak, 53300 Kuala Lumpur",
@@ -109,6 +116,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/rampai-business-park.webp",
   },
   {
+    id: "management-operations-center",
     name: "Management & Operations Center",
     state: "Kuala Lumpur",
     address: "33,33-1 and 35,35-1 (Ground and First Floor), Jalan Seri Rejang 3, Pusat Industri Sri Rampai, 53300 Setapak, Kuala Lumpur, Wilayah Persekutuan Kuala Lumpur",
@@ -120,6 +128,8 @@ export const branches: Branch[] = [
     photo: "/images/branches/management-operations-center.webp",
   },
   {
+    id: "rk-success-sdn-bhd",
+    kind: "agent",
     name: "Rk Success SDN BHD",
     state: "Kuala Lumpur",
     address: "Hasani Books, Setapak Central, Lot No. F-52, First Floor, No. 67, Jalan Taman Ibu Kota, Taman Danau Kota, 53300 Setapak, Wilayah Persekutuan Kuala Lumpur.",
@@ -130,6 +140,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Hasani+Books%2C+Setapak+Central%2C+Lot+No.+F-52%2C+First+Floor%2C+No.+67%2C+Jalan+Taman+Ibu+Kota%2C+Taman+Danau+Kota%2C+53300+Setapak%2C+Wilayah+Persekutuan+Kuala+Lumpur.",
   },
   {
+    id: "petronas-klia",
     name: "Petronas KLIA",
     state: "Selangor",
     address: "Petronas Service Station, Lot PT 3906 KLIA 1, INBOUND, Jalan Terminal KLIA, 64000 Sepang, Selangor",
@@ -141,6 +152,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/petronas-klia.webp",
   },
   {
+    id: "mitsui-outlet-park",
     name: "Mitsui Outlet Park",
     state: "Selangor",
     address: "Kiosk 9, Ground Floor, Mitsui Outlet Park KLIA Sepang, Persiaran Komersial, 64000 KLIA Sepang, Selangor",
@@ -152,6 +164,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/mitsui-outlet-park.webp",
   },
   {
+    id: "shell-klia",
     name: "Shell KLIA",
     state: "Selangor",
     address: "Shell Service Station (Site ID 2441), Lot 1 (PT3), Jalan Lapangan Terbang KLIA, 64000 Sepang, Selangor",
@@ -163,6 +176,8 @@ export const branches: Branch[] = [
     photo: "/images/branches/shell-klia.webp",
   },
   {
+    id: "ybh-world-link-sdn-bhd",
+    kind: "agent",
     name: "YBH World Link SDN BHD",
     state: "Selangor",
     address: "31A, Jalan Pekan Kg. Baru Kundang, 48020 Rawang, Selangor",
@@ -173,6 +188,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=31A%2C+Jalan+Pekan+Kg.+Baru+Kundang%2C+48020+Rawang%2C+Selangor",
   },
   {
+    id: "jejantas-gemilang-232-sdn-bhd",
+    kind: "agent",
     name: "Jejantas Gemilang 232 SDN BHD",
     state: "Selangor",
     address: "18, Jalan Pusat BCH 1/1, Bandar Country Homes, 48000 Rawang, Selangor",
@@ -183,6 +200,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=18%2C+Jalan+Pusat+BCH+1%2F1%2C+Bandar+Country+Homes%2C+48000+Rawang%2C+Selangor",
   },
   {
+    id: "ys-plus-network-sdn-bhd",
+    kind: "agent",
     name: "YS Plus Network SDN BHD",
     state: "Selangor",
     address: "No. 30 Jalan SD 1, Taman Sekinchan Damai, 45400 Sekinchan, Selangor.",
@@ -193,6 +212,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=No.+30+Jalan+SD+1%2C+Taman+Sekinchan+Damai%2C+45400+Sekinchan%2C+Selangor.",
   },
   {
+    id: "riz-multibiz-sdn-bhd",
+    kind: "agent",
     name: "Riz Multibiz SDN BHD",
     state: "Selangor",
     address: "No. 180, Jalan Bunga Pekan, 42700 Banting, Selangor",
@@ -203,6 +224,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=No.+180%2C+Jalan+Bunga+Pekan%2C+42700+Banting%2C+Selangor",
   },
   {
+    id: "a3-hadapan-central-square",
     name: "A3 (Hadapan Central Square)",
     state: "Kedah",
     address: "A3 Jalan Kampung Baru, 08000 Sungai Petani, Kedah",
@@ -214,6 +236,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/a3-hadapan-central-square.webp",
   },
   {
+    id: "amanjaya",
     name: "Amanjaya",
     state: "Kedah",
     address: "No. 29, Jalan Jati 1/1, Pusat Perniagaan Amanjaya, 08000 Sungai Petani, Kedah",
@@ -224,6 +247,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=No.%2029%2C%20Jalan%20Jati%201%2F1%2C%20Pusat%20Perniagaan%20Amanjaya%2C%2008000%20Sungai%20Petani%2C%20Kedah&query_place_id=ChIJHa44DZ8pSzARXzExQ3Bb4TQ",
   },
   {
+    id: "astana",
     name: "Astana",
     state: "Kedah",
     address: "1, Taman Seri Astana, Fasa 1, Jalan Langgar, 05460 Alor Setar, Kedah",
@@ -235,6 +259,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/astana.webp",
   },
   {
+    id: "ban-bee",
     name: "Ban Bee",
     state: "Kedah",
     address: "No. 25C Bangunan Ban Bee, Jalan Kampung Baru, 08000 Sungai Petani, Kedah (HQ)",
@@ -246,6 +271,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/ban-bee.webp",
   },
   {
+    id: "central-square",
     name: "Central Square",
     state: "Kedah",
     address: "Lot GF-42, Ground Floor, Central Square, Jalan Kampung Baru, 08000 Sungai Petani, Kedah",
@@ -257,6 +283,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/central-square.webp",
   },
   {
+    id: "changlun",
     name: "Changlun",
     state: "Kedah",
     address: "Petronas Service Station, Lot 1993 E1, Changlun, 06010 Changlun, Kedah",
@@ -268,6 +295,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/changlun.webp",
   },
   {
+    id: "gurun",
     name: "Gurun",
     state: "Kedah",
     address: "Lot 11, Jerai Plaza, Taman Jerai Maju, 08300 Gurun, Kedah",
@@ -279,6 +307,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/gurun.webp",
   },
   {
+    id: "jitra",
     name: "Jitra",
     state: "Kedah",
     address: "No. 250A, Jalan PJ 2/2, Pekan Jitra 2, Jalan Jitra, Kampung Tok Kesop, 06000 Jitra, Kedah",
@@ -290,6 +319,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/jitra.webp",
   },
   {
+    id: "kuah-langkawi",
     name: "Kuah Langkawi",
     state: "Kedah",
     address: "No 2, Jalan Persiaran Putra, Kuah, 07000 Langkawi, Kedah",
@@ -301,6 +331,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/kuah-langkawi.webp",
   },
   {
+    id: "kulim",
     name: "Kulim",
     state: "Kedah",
     address: "Lot GF-26, Landmark Central Shopping Centre, 09000 Kulim, Kedah",
@@ -311,6 +342,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Lot%20GF-26%2C%20Landmark%20Central%20Shopping%20Centre%2C%2009000%20Kulim%2C%20Kedah&query_place_id=ChIJq5ANctDLSjARp0Dj--4xBys",
   },
   {
+    id: "head-office",
     name: "Head Office",
     state: "Kedah",
     address: "25C Bangunan Ban Bee, Jalan Kampung Baru, 08000 Sungai Petani, Kedah.",
@@ -321,6 +353,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=25C+Bangunan+Ban+Bee%2C+Jalan+Kampung+Baru%2C+08000+Sungai+Petani%2C+Kedah.",
   },
   {
+    id: "jhou-links-sdn-bhd",
+    kind: "agent",
     name: "Jhou Links SDN BHD",
     state: "Kedah",
     address: "No. 32A Tingkat Bawah Susur Alamanda 4, Pusat Perniagaan Alamanda, 08200 Sik, Kedah",
@@ -331,6 +365,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=No.+32A+Tingkat+Bawah+Susur+Alamanda+4%2C+Pusat+Perniagaan+Alamanda%2C+08200+Sik%2C+Kedah",
   },
   {
+    id: "aeon-seri-manjung",
     name: "Aeon Seri Manjung",
     state: "Perak",
     address: "Lot G-75, AEON Seri Manjung Shopping Centre, Pusat Perniagaan Manjung Point 3, 32040 Seri Manjung, Perak",
@@ -342,6 +377,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/aeon-seri-manjung.webp",
   },
   {
+    id: "ayer-tawar",
     name: "Ayer Tawar",
     state: "Perak",
     address: "No. 301, Jalan Besar, 32400 Ayer Tawar, Perak",
@@ -353,6 +389,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/ayer-tawar.webp",
   },
   {
+    id: "batu-gajah",
     name: "Batu Gajah",
     state: "Perak",
     address: "TF Value Mart, Lot No. 6 & 7, Jalan Baharu Bandar Baru, Batu Gajah, 30200 Batu Gajah, Perak",
@@ -364,6 +401,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/batu-gajah.webp",
   },
   {
+    id: "ipoh",
     name: "Ipoh",
     state: "Perak",
     address: "No. 42 Jalan Dato Onn Jaafar, Kampung Jawa, 30300 Ipoh Perak",
@@ -375,6 +413,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/ipoh.webp",
   },
   {
+    id: "lekir",
     name: "Lekir",
     state: "Perak",
     address: "Jalan 5, No. 18, Kampung Batu Sepuluh Lekir, 32000 Sitiawan, Perak",
@@ -386,6 +425,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/lekir.webp",
   },
   {
+    id: "pantai-remis",
     name: "Pantai Remis",
     state: "Perak",
     address: "No. 56, Jalan Damar Laut, 34900 Pantai Remis, Perak",
@@ -397,6 +437,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/pantai-remis.webp",
   },
   {
+    id: "sitiawan",
     name: "Sitiawan",
     state: "Perak",
     address: "Lot 20, Tingkat Bawah Bangunan LUTH, Jalan Lumut, 32000 Sitiawan, Perak",
@@ -408,6 +449,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/sitiawan.webp",
   },
   {
+    id: "tambun",
     name: "Tambun",
     state: "Perak",
     address: "No. 46 Ground Floor, Persiaran SCI 2/1, Sunway City Ipoh, 31150 Ipoh, Perak",
@@ -419,6 +461,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/tambun.webp",
   },
   {
+    id: "tasek",
     name: "Tasek",
     state: "Perak",
     address: "ECONSAVE Tasek TS, Unit TS07, Lot 111983 Jalan Kuala Kangsar, 31200 Ipoh, Perak",
@@ -430,6 +473,8 @@ export const branches: Branch[] = [
     photo: "/images/branches/tasek.webp",
   },
   {
+    id: "fwj-network-sdn-bhd",
+    kind: "agent",
     name: "FWJ Network SDN BHD",
     state: "Perak",
     address: "No. 32, Jalan Besar, 36700 Langkap, Perak",
@@ -440,6 +485,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=No.+32%2C+Jalan+Besar%2C+36700+Langkap%2C+Perak",
   },
   {
+    id: "hooi-han-links-sdn-bhd",
+    kind: "agent",
     name: "Hooi Han Links SDN BHD",
     state: "Perak",
     address: "197A, Jalan Besar, Sungai Kerang, 34800 Trong, Perak",
@@ -450,6 +497,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=197A%2C+Jalan+Besar%2C+Sungai+Kerang%2C+34800+Trong%2C+Perak",
   },
   {
+    id: "vm-connections-sdn-bhd",
+    kind: "agent",
     name: "VM Connections SDN BHD",
     state: "Perak",
     address: "663, Taman Kota Jaya, 34700 Simpang, Perak",
@@ -460,6 +509,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=663%2C+Taman+Kota+Jaya%2C+34700+Simpang%2C+Perak",
   },
   {
+    id: "bukit-minyak",
     name: "Bukit Minyak",
     state: "Penang",
     address: "No. G08, Ground Floor, Aeon Big Shopping Centre, No. 1 Tingkat Bukit Minyak 9, Taman Bukit Minyak, 14000 Seberang Perai Tengah, Pulau Pinang",
@@ -471,6 +521,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/bukit-minyak.webp",
   },
   {
+    id: "design-village",
     name: "Design Village",
     state: "Penang",
     address: "K-08A, Design Village Outlet Mall, Jalan Cassia Barat 2, 14110 Bandar Cassia, Pulau Pinang",
@@ -482,6 +533,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/design-village.webp",
   },
   {
+    id: "gurney-walk",
     name: "Gurney Walk",
     state: "Penang",
     address: "Gurney Walk, No 18, Persiaran Gurney, 10250 Georgetown, Pulau Pinang",
@@ -493,6 +545,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/gurney-walk.webp",
   },
   {
+    id: "juru",
     name: "Juru",
     state: "Penang",
     address: "1640 Jalan Perusahaan Bukit Tengah, Taman Pelangi, 13600 Bukit Mertajam, Pulau Pinang",
@@ -504,6 +557,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/juru.webp",
   },
   {
+    id: "prangin-mall",
     name: "Prangin Mall",
     state: "Penang",
     address: "Lot 01/ G/11, Tingkat Bawah, Prangin Mall, 10100 Georgetown, Pulau Pinang",
@@ -514,6 +568,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Lot%2001%2F%20G%2F11%2C%20Tingkat%20Bawah%2C%20Prangin%20Mall%2C%2010100%20Georgetown%2C%20Pulau%20Pinang&query_place_id=ChIJ4_qIL5TDSjARxpk70dzcDgc",
   },
   {
+    id: "simpang-ampat",
     name: "Simpang Ampat",
     state: "Penang",
     address: "No. 17 Jalan Besar, Taman Tempua, 14100 Simpang Ampat, Pulau Pinang",
@@ -525,6 +580,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/simpang-ampat.webp",
   },
   {
+    id: "sunway-carnival",
     name: "Sunway Carnival",
     state: "Penang",
     address: "B-K01 Sunway Carnival Mall, 3068 Jalan Todak, Pusat Bandar Seberang Jaya, 13700 Seberang Jaya, Pulau Pinang",
@@ -536,6 +592,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/sunway-carnival.webp",
   },
   {
+    id: "sunway-carnival-2",
     name: "Sunway Carnival 2",
     state: "Penang",
     address: "LG-K08A Sunway Carnival Mall, Jalan Todak, Pusat Bandar Seberang Jaya, 13700 Seberang Jaya, Pulau Pinang",
@@ -547,6 +604,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/sunway-carnival-2.webp",
   },
   {
+    id: "pekan-nanas",
     name: "Pekan Nanas",
     state: "Johor",
     address: "Econsave Pekan Nanas, Lot 2665 & 2666, 81500 Pekan Nanas, Johor",
@@ -558,6 +616,7 @@ export const branches: Branch[] = [
     photo: "/images/branches/pekan-nanas.webp",
   },
   {
+    id: "taman-daya",
     name: "Taman Daya",
     state: "Johor",
     address: "Econsave Taman Daya, PTD 124006, Jalan Nipah, Taman Daya, 81100 Johor Bahru, Johor",
@@ -569,6 +628,8 @@ export const branches: Branch[] = [
     photo: "/images/branches/taman-daya.webp",
   },
   {
+    id: "scy-mobile-tele-sdn-bhd",
+    kind: "agent",
     name: "Scy Mobile Tele SDN BHD",
     state: "Malacca",
     address: "1221, Jalan Seri Pelangi 1, Taman Seri Pelangi, 78000 Alor Gajah, Melaka",
@@ -579,6 +640,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=1221%2C+Jalan+Seri+Pelangi+1%2C+Taman+Seri+Pelangi%2C+78000+Alor+Gajah%2C+Melaka",
   },
   {
+    id: "mh-harmony-sdn-bhd",
+    kind: "agent",
     name: "Mh Harmony SDN BHD",
     state: "Negeri Sembilan",
     address: "No. 24, Jalan Besar Pasir Panjang, Port Dickson, 71250 Pasir Panjang, Negeri Sembilan",
@@ -589,6 +652,7 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=No.+24%2C+Jalan+Besar+Pasir+Panjang%2C+Port+Dickson%2C+71250+Pasir+Panjang%2C+Negeri+Sembilan",
   },
   {
+    id: "wisma-merdeka",
     name: "Wisma Merdeka",
     state: "Sabah",
     address: "AG 08, Ground Floor, Phase 1, Wisma Merdeka, Jalan Tun Razak, 88000 Kota Kinabalu, Sabah",
@@ -599,6 +663,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=AG%2008%2C%20Ground%20Floor%2C%20Phase%201%2C%20Wisma%20Merdeka%2C%20Jalan%20Tun%20Razak%2C%2088000%20Kota%20Kinabalu%2C%20Sabah&query_place_id=ChIJ__Z83j1pOzIR1O93MwLVWKU",
   },
   {
+    id: "mem-money-express-sdn-bhd",
+    kind: "agent",
     name: "MEM Money Express SDN BHD",
     state: "Sabah",
     address: "Block A, Lot 5, SEDCO Pekan Telupid, 89320 Telupid, Sabah",
@@ -609,6 +675,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Block+A%2C+Lot+5%2C+SEDCO+Pekan+Telupid%2C+89320+Telupid%2C+Sabah",
   },
   {
+    id: "juhair-group-sdn-bhd",
+    kind: "agent",
     name: "Juhair Group SDN BHD",
     state: "Sabah",
     address: "Unit AG38, Ground Floor, Wisma Merdeka Phase 1, Jalan Tun Razak, 88000 Kota Kinabalu, Sabah",
@@ -619,6 +687,8 @@ export const branches: Branch[] = [
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Unit+AG38%2C+Ground+Floor%2C+Wisma+Merdeka+Phase+1%2C+Jalan+Tun+Razak%2C+88000+Kota+Kinabalu%2C+Sabah",
   },
   {
+    id: "samkong-global-sdn-bhd",
+    kind: "agent",
     name: "Samkong Global SDN BHD",
     state: "Sarawak",
     address: "No. 38, Pasar Bau, Jalan Temenggong Salau, 94000 Bau, Sarawak",

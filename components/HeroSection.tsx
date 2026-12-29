@@ -1,4 +1,5 @@
 import CurrencyConverterCard from "./CurrencyConverterCard";
+import { getPublishedRates, getPublishedTransferRates } from "@/lib/cms";
 
 const stats = [
   ["40+", "Years combined experience"],
@@ -6,7 +7,11 @@ const stats = [
   ["150K+", "Payout locations worldwide"],
 ];
 
-export default function HeroSection() {
+export default async function HeroSection() {
+  const [exchange, transfer] = await Promise.all([
+    getPublishedRates(),
+    getPublishedTransferRates(),
+  ]);
   return (
     <section className="relative z-10 bg-cloud pb-16 pt-0 md:pb-20">
       <div className="wrap relative -mt-10 grid items-center gap-8 md:-mt-14 lg:grid-cols-[1.05fr_0.95fr]">
@@ -29,7 +34,7 @@ export default function HeroSection() {
         </div>
 
         <div className="mx-auto w-full max-w-[460px] lg:pt-16">
-          <CurrencyConverterCard />
+          <CurrencyConverterCard exchangeRates={exchange.rates} transferRates={transfer.rates} />
         </div>
       </div>
     </section>

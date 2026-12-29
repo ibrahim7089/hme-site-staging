@@ -4,7 +4,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, ChevronRight, CircleHelp, Code2, Eye, FileCheck2, History, Inbox, LogOut, PencilLine, Plus, RefreshCw, RotateCcw, Send, Settings2, ClipboardList, ShieldCheck, Star, Trash2, Users, X } from 'lucide-react'
+import { Check, ChevronRight, CircleHelp, Code2, Eye, FileCheck2, History, Inbox, LogOut, PencilLine, Plus, RefreshCw, RotateCcw, Send, Settings2, ClipboardList, ShieldCheck, Star, Trash2, Users, X, Banknote } from 'lucide-react'
 import type { CmsPermission, CmsUser } from '@/lib/cms-auth'
 import type { CmsContentType } from '@/lib/cms-validation'
 import { ContentPreview, GuidedEditor } from './GuidedEditor'
@@ -15,6 +15,8 @@ import WebsiteRequests from './WebsiteRequests'
 import styles from './admin.module.css'
 import { globalContentTemplate } from '@/lib/global-content'
 import { hydratePagePayload, pageTemplate, websitePages } from '@/lib/page-content'
+import RatesManagement from './RatesManagement'
+import RateBranchAccess from './RateBranchAccess'
 
 type CmsItem = {
   id: number
@@ -33,7 +35,7 @@ type CmsItem = {
 type AuditEvent = { id: number; action: string; actor_name: string; note?: string; created_at: string }
 type ManagedUser = { id: number; name: string; email: string; role: string; status: string }
 type EditorMode = 'guided' | 'preview' | 'advanced'
-export type AdminSection = 'publishing' | 'enquiries' | 'enquiry-settings' | 'users' | 'reviews' | 'requests'
+export type AdminSection = 'publishing' | 'enquiries' | 'enquiry-settings' | 'users' | 'reviews' | 'requests' | 'rates'
 
 const labels: Record<CmsContentType, string> = {
   pages: 'Website pages',
@@ -285,6 +287,7 @@ export default function AdminDashboard({
       <nav>
         <Link className={section === 'publishing' ? styles.navActive : ''} href="/admin"><FileCheck2 size={19} /> Website content</Link>
         {can('enquiries.view') && <Link className={section === 'enquiries' ? styles.navActive : ''} href="/admin?section=enquiries"><Inbox size={19} /> Enquiries</Link>}
+        {can('rates.update') && <Link className={section === 'rates' ? styles.navActive : ''} href="/admin?section=rates"><Banknote size={19} /> Rates</Link>}
         {can('reviews.manage') && <Link className={section === 'reviews' ? styles.navActive : ''} href="/admin?section=reviews"><Star size={19} /> Google Reviews</Link>}
         {can('requests.view') && <Link className={section === 'requests' ? styles.navActive : ''} href="/admin?section=requests"><ClipboardList size={19} /> Change requests</Link>}
         {can('settings.manage') && <Link className={section === 'enquiry-settings' ? styles.navActive : ''} href="/admin/enquiry-settings"><Settings2 size={19} /> Enquiry settings</Link>}
@@ -294,18 +297,21 @@ export default function AdminDashboard({
     </aside>
 
     <main className={styles.main}>
-      <header className={styles.topbar}><div><p className={styles.kicker}>HME website manager</p><h1>{section === 'publishing' ? 'Update website content' : section === 'enquiries' ? 'Customer enquiries' : section === 'enquiry-settings' ? 'Enquiry settings' : section === 'reviews' ? 'Google reviews' : section === 'requests' ? 'Website change requests' : 'Users & roles'}</h1></div><div className={styles.secure}><ShieldCheck size={18} /> {section === 'enquiries' ? 'Customer data access is protected' : section === 'enquiry-settings' ? 'Admin access only' : section === 'reviews' ? 'Admin access only' : section === 'requests' ? 'Every signed-in user can raise a request' : 'Role-based publishing is on'}</div></header>
+      <header className={styles.topbar}><div><p className={styles.kicker}>HME website manager</p><h1>{section === 'publishing' ? 'Update website content' : section === 'enquiries' ? 'Customer enquiries' : section === 'enquiry-settings' ? 'Enquiry settings' : section === 'reviews' ? 'Google reviews' : section === 'requests' ? 'Website change requests' : section === 'rates' ? 'Branch rates' : 'Users & roles'}</h1></div><div className={styles.secure}><ShieldCheck size={18} /> {section === 'enquiries' ? 'Customer data access is protected' : section === 'enquiry-settings' ? 'Admin access only' : section === 'reviews' ? 'Admin access only' : section === 'requests' ? 'Every signed-in user can raise a request' : section === 'rates' ? 'Rates publish immediately with change history' : 'Role-based publishing is on'}</div></header>
       {notice && <div className={styles.success}><Check size={18} /> {notice}</div>}
       {error && <div className={styles.error} role="alert"><X size={18} /><span>{error}</span></div>}
 
-      {section === 'enquiry-settings' ? <EnquirySettings /> : section === 'reviews' ? <GoogleReviewsPanel /> : section === 'requests' ? <WebsiteRequests canManage={can('requests.manage')} /> : section === 'enquiries' ? <EnquiriesManager canManageSettings={can('settings.manage')} /> : section === 'users' ? <section className={styles.userGrid}>
-        <div className={styles.panel}><div className={styles.panelHead}><p className={styles.kicker}>Access control</p><h2>Current users</h2></div>
-          <div className={styles.userList}>{users.map((entry) => <div className={styles.userRow} key={entry.id}><span className={styles.avatar}>{entry.name[0].toUpperCase()}</span><span><strong>{entry.name}</strong><small>{entry.email}</small></span><b>{entry.role}</b><em>{entry.status}</em></div>)}</div>
-        </div>
-        <form className={styles.panel} onSubmit={addUser}><div className={styles.panelHead}><p className={styles.kicker}>New account</p><h2>Add user</h2></div>
-          <div className={styles.stack}><label>Full name<input name="name" minLength={2} required /></label><label>Email<input name="email" type="email" required /></label><label>Temporary password<input name="password" type="password" minLength={12} required /><small>Minimum 12 characters</small></label><label>Role<select name="role"><option>Website Editor</option><option>Website Checker</option><option>Admin</option></select></label><button className={styles.primaryButton} disabled={busy}><Plus size={18} /> Create user</button></div>
-        </form>
-      </section> : <>
+      {section === 'rates' ? <RatesManagement canManage={can('rates.manage')} /> : section === 'enquiry-settings' ? <EnquirySettings /> : section === 'reviews' ? <GoogleReviewsPanel /> : section === 'requests' ? <WebsiteRequests canManage={can('requests.manage')} /> : section === 'enquiries' ? <EnquiriesManager canManageSettings={can('settings.manage')} /> : section === 'users' ? <>
+        <section className={styles.userGrid}>
+          <div className={styles.panel}><div className={styles.panelHead}><p className={styles.kicker}>Access control</p><h2>Current users</h2></div>
+            <div className={styles.userList}>{users.map((entry) => <div className={styles.userRow} key={entry.id}><span className={styles.avatar}>{entry.name[0].toUpperCase()}</span><span><strong>{entry.name}</strong><small>{entry.email}</small></span><b>{entry.role}</b><em>{entry.status}</em></div>)}</div>
+          </div>
+          <form className={styles.panel} onSubmit={addUser}><div className={styles.panelHead}><p className={styles.kicker}>New account</p><h2>Add user</h2></div>
+            <div className={styles.stack}><label>Full name<input name="name" minLength={2} required /></label><label>Email<input name="email" type="email" required /></label><label>Temporary password<input name="password" type="password" minLength={12} required /><small>Minimum 12 characters</small></label><label>Role<select name="role"><option>Website Editor</option><option>Website Checker</option><option>Admin</option></select></label><button className={styles.primaryButton} disabled={busy}><Plus size={18} /> Create user</button></div>
+          </form>
+        </section>
+        {can('rates.manage') && <RateBranchAccess />}
+      </> : <>
         <section className={styles.beginnerGuide}>
           <div className={styles.guideTitle}><CircleHelp size={21} /><div><strong>Updating the website is just three steps</strong><span>You never need to touch code. Advanced tools are kept in a separate tab.</span></div></div>
           <ol><li><b>1</b><span><strong>Choose one item</strong><small>Edit an existing card or add a new one.</small></span></li><li><b>2</b><span><strong>Preview it</strong><small>Check how customers will see the content.</small></span></li><li><b>3</b><span><strong>Publish changes</strong><small>Your live website changes only after this step.</small></span></li></ol>
@@ -317,6 +323,7 @@ export default function AdminDashboard({
           <label>Website page<select value={contentKey} onChange={(event) => setContentKey(event.target.value)}>{websitePages.map((page) => <option key={page.key} value={page.key}>{page.name} · {page.path}</option>)}</select></label>
           <a href={websitePages.find((page) => page.key === contentKey)?.path || '/'} target="_blank" rel="noreferrer"><Eye size={16} /> View current page</a>
         </section>}
+        {type === 'rates' && <div className={styles.advancedWarning}><Banknote size={18} /><span><strong>Exchange rates are now managed in the Rates section.</strong><small>This published content remains available as a fallback until branch rates are configured.</small></span><Link href="/admin?section=rates">Open Rates</Link></div>}
         <section className={styles.workspace}>
           <div className={styles.listPanel}>
             <div className={styles.listTitle}><strong>Website versions</strong><small>Live content and unfinished drafts are kept here.</small></div>

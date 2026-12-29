@@ -1,27 +1,36 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import FlagIcon from "./FlagIcon";
 import { Clock3, MapPin, MessageCircle } from "lucide-react";
-import { hasPublishedExchangeRates, parsePublishedRate, popularRates } from "@/lib/rates";
+import { parsePublishedRate, type Rate, type TransferRate } from "@/lib/rates";
 import { site } from "@/lib/site";
 
 type Mode = "exchange" | "transfer";
 
-export default function CurrencyConverterCard() {
+export default function CurrencyConverterCard({
+  exchangeRates,
+  transferRates,
+}: {
+  exchangeRates: Rate[];
+  transferRates: TransferRate[];
+}) {
   const [mode, setMode] = useState<Mode>("exchange");
   const [amount, setAmount] = useState("1000");
-  const [code, setCode] = useState(popularRates[0].code);
+  const [code, setCode] = useState(exchangeRates[0]?.code || transferRates[0]?.currency || "");
 
-  const rate = popularRates.find((r) => r.code === code) ?? popularRates[0];
-  const result = useMemo(() => {
+  const availableRates = mode === "exchange"
+    ? exchangeRates.map((rate) => ({ code: rate.code, name: rate.name, country: rate.country, rate: rate.sell }))
+    : transferRates.map((rate) => ({ code: rate.currency, name: rate.country, country: rate.countryCode, rate: rate.rate }))
+  const rate = availableRates.find((entry) => entry.code === code) ?? availableRates[0];
+  const result = (() => {
     const n = parseFloat(amount);
-    const sellRate = parsePublishedRate(rate.sell);
-    if (!Number.isFinite(n) || n <= 0 || sellRate === null) return null;
-    return (n / sellRate).toLocaleString(undefined, { maximumFractionDigits: 2 });
-  }, [amount, rate]);
+    const currentRate = rate ? parsePublishedRate(rate.rate) : null;
+    if (!Number.isFinite(n) || n <= 0 || currentRate === null) return null;
+    return (mode === "exchange" ? n / currentRate : n * currentRate).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  })();
 
-  if (!hasPublishedExchangeRates) {
+  if (availableRates.length === 0 || !rate) {
     return (
       <div className="overflow-hidden rounded-card border border-[#7FB2F5]/25 bg-gradient-to-b from-[#0A244E] to-[#071B3C] p-6 text-white shadow-deep sm:p-7">
         <span className="mb-5 grid h-12 w-12 place-items-center rounded-xl bg-white/10">
@@ -83,10 +92,10 @@ export default function CurrencyConverterCard() {
           {result ?? "Rate unavailable"}
         </span>
         <FlagIcon country={rate.country} className="h-5 w-7" />
-        <select value={code} onChange={(e) => setCode(e.target.value)}
+        <select value={rate.code} onChange={(e) => setCode(e.target.value)}
           className="flex-none rounded-lg border border-[#7FB2F5]/25 bg-[#0A244E] px-2 py-1.5 font-display text-sm font-bold text-white outline-none">
-          {popularRates.map((r) => (
-            <option key={r.code} value={r.code}>{r.code}</option>
+          {availableRates.map((entry) => (
+            <option key={entry.code} value={entry.code}>{entry.code}</option>
           ))}
         </select>
       </div>

@@ -785,15 +785,39 @@ function ContactEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
 
 function BranchesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
   const root = record(payload)
-  const rows = Array.isArray(root.branches) ? root.branches.map(record) : []
+  const sourceRows = Array.isArray(root.branches) ? root.branches.map(record) : []
+  const usedIds = new Set(sourceRows.map((row) => text(row.id)).filter(Boolean))
+  const rows = sourceRows.map((row) => {
+    if (text(row.id)) return row
+    const baseId = slugify(text(row.name) || 'branch')
+    let id = baseId
+    let suffix = 2
+    while (usedIds.has(id)) id = `${baseId}-${suffix++}`
+    usedIds.add(id)
+    return { ...row, id }
+  })
   const [panel, setPanel] = useState<{ index: number; mode: ItemPanelMode } | null>(null)
   const [query, setQuery] = useState('')
   const commit = (next: Entry[]) => onChange({ ...root, branches: next })
   const update = (index: number, key: string, value: unknown) => commit(rows.map((row, rowIndex) => rowIndex === index ? { ...row, [key]: value } : row))
-  const add = () => { commit([...rows, { name: '', state: '', address: '', phone: '', whatsapp: '', hours: 'Mon–Sun', services: ['Currency Exchange', 'Money Transfer'], mapsUrl: '', latitude: null, longitude: null, active: true }]); setQuery(''); setPanel({ index: rows.length, mode: 'edit' }) }
+  const makeUniqueId = (name: string, exceptIndex = -1) => {
+    const base = slugify(name)
+    const used = new Set(rows.filter((_, index) => index !== exceptIndex).map((row) => text(row.id)))
+    let id = base
+    let suffix = 2
+    while (used.has(id)) id = `${base}-${suffix++}`
+    return id
+  }
+  const add = () => {
+    const id = `new-branch-${crypto.randomUUID().slice(0, 8)}`
+    commit([...rows, { id, kind: 'branch', name: '', state: '', address: '', phone: '', whatsapp: '', hours: 'Mon–Sun', services: ['Currency Exchange', 'Money Transfer'], mapsUrl: '', latitude: null, longitude: null, active: true }])
+    setQuery('')
+    setPanel({ index: rows.length, mode: 'edit' })
+  }
   const duplicate = (index: number) => {
     const source = rows[index]
-    const next = [...rows.slice(0, index + 1), { ...source, name: `${text(source.name) || 'Branch'} copy`, active: false }, ...rows.slice(index + 1)]
+    const name = `${text(source.name) || 'Branch'} copy`
+    const next = [...rows.slice(0, index + 1), { ...source, id: makeUniqueId(name), name, active: false }, ...rows.slice(index + 1)]
     commit(next); setQuery(''); setPanel({ index: index + 1, mode: 'edit' })
   }
   const remove = (index: number) => { if (confirmRemove(text(rows[index].name) || `Branch ${index + 1}`)) { commit(rows.filter((_, rowIndex) => rowIndex !== index)); setPanel(null) } }
@@ -806,7 +830,9 @@ function BranchesEditor({ payload, disabled, onChange }: Omit<Props, 'type'>) {
     </CollectionToolbar>
     <div className={styles.collectionList}>{filtered.map(({ row, index }) => <CollectionItem key={`${text(row.name)}-${index}`} index={index} kind="Branch" title={text(row.name) || 'Unnamed branch'} meta={text(row.state) || 'State not set'} summary={text(row.address)} active={checked(row.active)} activeLabel={checked(row.active) ? 'Visible' : 'Hidden'} disabled={disabled} mode={panel?.index === index ? panel.mode : null} onMode={(mode) => setPanel(mode ? { index, mode } : null)} onToggle={(active) => update(index, 'active', active)} onDuplicate={() => duplicate(index)} onRemove={() => remove(index)}
       edit={<div className={styles.formGrid}>
+        <label>Branch ID<input value={text(row.id)} readOnly disabled aria-describedby={`branch-id-help-${index}`} /><small id={`branch-id-help-${index}`}>Permanent ID used to associate branch rates.</small></label>
         <label>Branch name<input value={text(row.name)} onChange={(event) => update(index, 'name', event.target.value)} placeholder="Ampang" disabled={disabled} /></label>
+        <label>Location type<select value={text(row.kind) || 'branch'} onChange={(event) => update(index, 'kind', event.target.value)} disabled={disabled}><option value="branch">Branch</option><option value="agent">Agent</option></select></label>
         <label>State<input value={text(row.state)} onChange={(event) => update(index, 'state', event.target.value)} placeholder="Kuala Lumpur" disabled={disabled} /></label>
         <label className={styles.spanTwo}>Full address<textarea value={text(row.address)} onChange={(event) => update(index, 'address', event.target.value)} placeholder="Building, street, postcode and city" disabled={disabled} /></label>
         <label>Phone number<input value={text(row.phone)} onChange={(event) => update(index, 'phone', event.target.value)} placeholder="+60..." disabled={disabled} /></label>

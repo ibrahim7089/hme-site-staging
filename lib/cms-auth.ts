@@ -22,6 +22,8 @@ export type CmsPermission =
   | 'reviews.manage'
   | 'requests.view'
   | 'requests.manage'
+  | 'rates.manage'
+  | 'rates.update'
 
 export type CmsUser = {
   id: number
@@ -45,10 +47,12 @@ const rolePermissions: Record<CmsRole, CmsPermission[]> = {
     'reviews.manage',
     'requests.view',
     'requests.manage',
+    'rates.manage',
+    'rates.update',
   ],
   // Everyone with a login can raise and read change requests — that is the
   // point of the log. Only an Admin closes or rejects them.
-  'Website Editor': ['publishing.view', 'publishing.create', 'publishing.submit', 'enquiries.view', 'enquiries.manage', 'requests.view'],
+  'Website Editor': ['publishing.view', 'publishing.create', 'publishing.submit', 'enquiries.view', 'enquiries.manage', 'requests.view', 'rates.update'],
   'Website Checker': ['publishing.view', 'publishing.approve', 'publishing.publish', 'enquiries.view', 'enquiries.manage', 'requests.view'],
 }
 

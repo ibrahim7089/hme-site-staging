@@ -38,6 +38,7 @@ const httpsLink = z.string().trim().max(500).refine((value) =>
 'Use a secure HTTPS link')
 
 const slug = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100)
+const branchSlug = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100) || 'branch'
 
 const rate = z.object({
   code: z.string().trim().regex(/^[A-Z]{3}$/),
@@ -151,6 +152,8 @@ const promotions = z.object({
 }).strict()
 
 const branch = z.object({
+  id: slug.optional(),
+  kind: z.enum(['branch', 'agent']).optional().default('branch'),
   name: z.string().trim().min(1).max(140),
   state: z.string().trim().min(1).max(80),
   address: z.string().trim().min(1).max(500),
@@ -168,11 +171,19 @@ const branch = z.object({
   if (hasLatitude !== hasLongitude) {
     ctx.addIssue({ code: 'custom', path: [hasLatitude ? 'longitude' : 'latitude'], message: 'Latitude and longitude must be supplied together' })
   }
-})
+}).transform((value) => ({ ...value, id: value.id || branchSlug(value.name) }))
 
 const branches = z.object({
   branches: z.array(branch).max(500),
-}).strict()
+}).strict().superRefine((value, ctx) => {
+  const seen = new Set<string>()
+  value.branches.forEach((entry, index) => {
+    if (seen.has(entry.id)) {
+      ctx.addIssue({ code: 'custom', path: ['branches', index, 'id'], message: 'Branch IDs must be unique' })
+    }
+    seen.add(entry.id)
+  })
+})
 
 const article = z.object({
   slug,

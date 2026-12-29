@@ -270,6 +270,80 @@ const schemaStatements = [
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY(request_id) REFERENCES website_requests(id)
   )`,
+  `CREATE TABLE IF NOT EXISTS rate_currencies (
+    code TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    country_code TEXT NOT NULL,
+    quote_unit INTEGER NOT NULL CHECK(quote_unit IN (1,100,1000,1000000)),
+    decimals INTEGER NOT NULL DEFAULT 4,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_items (
+    id TEXT PRIMARY KEY,
+    currency_code TEXT NOT NULL,
+    tier_label TEXT DEFAULT NULL,
+    denominations TEXT DEFAULT NULL,
+    display_order INTEGER NOT NULL DEFAULT 0,
+    active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)),
+    FOREIGN KEY(currency_code) REFERENCES rate_currencies(code)
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_base (
+    rate_item_id TEXT PRIMARY KEY,
+    buy TEXT NOT NULL,
+    sell TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_by INTEGER DEFAULT NULL,
+    FOREIGN KEY(rate_item_id) REFERENCES rate_items(id),
+    FOREIGN KEY(updated_by) REFERENCES cms_users(id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_branch_adjustments (
+    branch_id TEXT PRIMARY KEY,
+    buy_offset TEXT NOT NULL DEFAULT '0',
+    sell_offset TEXT NOT NULL DEFAULT '0'
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_branch (
+    branch_id TEXT NOT NULL,
+    rate_item_id TEXT NOT NULL,
+    buy TEXT DEFAULT NULL,
+    sell TEXT DEFAULT NULL,
+    is_override INTEGER NOT NULL DEFAULT 0 CHECK(is_override IN (0,1)),
+    enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_by INTEGER DEFAULT NULL,
+    PRIMARY KEY(branch_id, rate_item_id),
+    FOREIGN KEY(rate_item_id) REFERENCES rate_items(id),
+    FOREIGN KEY(updated_by) REFERENCES cms_users(id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_branch_access (
+    user_id INTEGER NOT NULL,
+    branch_id TEXT NOT NULL,
+    PRIMARY KEY(user_id, branch_id),
+    FOREIGN KEY(user_id) REFERENCES cms_users(id) ON DELETE CASCADE
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id TEXT NOT NULL,
+    branch_id TEXT NOT NULL,
+    rate_item_id TEXT NOT NULL,
+    old_buy TEXT DEFAULT NULL,
+    old_sell TEXT DEFAULT NULL,
+    new_buy TEXT DEFAULT NULL,
+    new_sell TEXT DEFAULT NULL,
+    old_enabled INTEGER DEFAULT NULL CHECK(old_enabled IN (0,1) OR old_enabled IS NULL),
+    new_enabled INTEGER DEFAULT NULL CHECK(new_enabled IN (0,1) OR new_enabled IS NULL),
+    changed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    changed_by_user_id INTEGER DEFAULT NULL,
+    changed_by_name TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL,
+    file_name TEXT NOT NULL DEFAULT '',
+    FOREIGN KEY(rate_item_id) REFERENCES rate_items(id),
+    FOREIGN KEY(changed_by_user_id) REFERENCES cms_users(id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS rate_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`,
   'CREATE INDEX IF NOT EXISTS idx_website_requests_queue ON website_requests(status, updated_at DESC)',
   'CREATE INDEX IF NOT EXISTS idx_website_request_events_item ON website_request_events(request_id, created_at DESC)',
   // One cached AI summary per branch. Keyed by location rather than branch name
@@ -298,6 +372,10 @@ const schemaStatements = [
   'CREATE INDEX IF NOT EXISTS idx_cms_items_queue ON cms_items(status, scheduled_for, updated_at DESC)',
   'CREATE INDEX IF NOT EXISTS idx_cms_items_content ON cms_items(content_type, content_key, version DESC)',
   'CREATE INDEX IF NOT EXISTS idx_cms_events_item ON cms_events(item_id, created_at DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_rate_items_currency ON rate_items(currency_code, active, display_order)',
+  'CREATE INDEX IF NOT EXISTS idx_rate_branch_item ON rate_branch(rate_item_id, enabled)',
+  'CREATE INDEX IF NOT EXISTS idx_rate_changes_batch ON rate_changes(batch_id, changed_at DESC)',
+  'CREATE INDEX IF NOT EXISTS idx_rate_changes_branch ON rate_changes(branch_id, changed_at DESC)',
   'CREATE INDEX IF NOT EXISTS idx_enquiries_queue ON enquiries(status, updated_at DESC)',
   'CREATE INDEX IF NOT EXISTS idx_enquiries_type ON enquiries(enquiry_type, created_at DESC)',
   'CREATE INDEX IF NOT EXISTS idx_enquiries_assignee ON enquiries(assigned_to_user_id, status, updated_at DESC)',
@@ -348,6 +426,16 @@ const schemaStatements = [
     BEGIN
       SELECT RAISE(ABORT, 'CMS setting events are immutable');
     END`,
+  `CREATE TRIGGER IF NOT EXISTS rate_changes_immutable_update
+    BEFORE UPDATE ON rate_changes
+    BEGIN
+      SELECT RAISE(ABORT, 'Rate changes are immutable');
+    END`,
+  `CREATE TRIGGER IF NOT EXISTS rate_changes_immutable_delete
+    BEFORE DELETE ON rate_changes
+    BEGIN
+      SELECT RAISE(ABORT, 'Rate changes are immutable');
+    END`,
 ]
 
 const defaultEnquiryCategories = [
@@ -361,6 +449,63 @@ const defaultEnquiryCategories = [
   ['complaint', 'Feedback or complaint'],
   ['privacy', 'Privacy request'],
 ] as const
+
+const defaultRateCurrencies = [
+  ['USD', 'US Dollar', 'US'],
+  ['SGD', 'Singapore Dollar', 'SG'],
+  ['THB', 'Thai Baht', 'TH'],
+  ['IDR', 'Indonesian Rupiah', 'ID'],
+  ['INR', 'Indian Rupee', 'IN'],
+  ['BDT', 'Bangladeshi Taka', 'BD'],
+  ['NPR', 'Nepalese Rupee', 'NP'],
+  ['PHP', 'Philippine Peso', 'PH'],
+  ['AED', 'UAE Dirham', 'AE'],
+  ['SAR', 'Saudi Riyal', 'SA'],
+] as const
+
+const defaultRateSettings = [
+  ['big_change_warning_percent', '3'],
+  ['stale_after_hours', '24'],
+  ['buy_label', 'We Buy'],
+  ['sell_label', 'We Sell'],
+  ['helper_text', 'Buy is what HME pays the customer; sell is what the customer pays HME.'],
+  ['branch_helper_text', 'Rates may vary by branch location'],
+  ['disclaimer_text', 'Published rates are indicative. Confirm the final rate at the branch.'],
+] as const
+
+async function ensureRateSeedData(db: Client) {
+  const tx = await db.transaction('write')
+  try {
+    for (const [index, [code, name, country]] of defaultRateCurrencies.entries()) {
+      await tx.execute({
+        sql: `INSERT INTO rate_currencies
+          (code, name, country_code, quote_unit, decimals, display_order, active)
+          VALUES (?, ?, ?, 1, 4, ?, 1)
+          ON CONFLICT(code) DO NOTHING`,
+        args: [code, name, country, (index + 1) * 10],
+      })
+      await tx.execute({
+        sql: `INSERT INTO rate_items
+          (id, currency_code, tier_label, denominations, display_order, active)
+          VALUES (?, ?, '', '', 10, 1)
+          ON CONFLICT(id) DO NOTHING`,
+        args: [`${code.toLowerCase()}-standard`, code],
+      })
+    }
+    for (const [key, value] of defaultRateSettings) {
+      await tx.execute({
+        sql: 'INSERT INTO rate_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING',
+        args: [key, value],
+      })
+    }
+    await tx.commit()
+  } catch (error) {
+    if (!tx.closed) await tx.rollback()
+    throw error
+  } finally {
+    tx.close()
+  }
+}
 
 async function ensureEnquiryCategorySchema(db: Client) {
   const tx = await db.transaction('write')
@@ -395,6 +540,14 @@ async function ensureEnquiryCategorySchema(db: Client) {
   } finally {
     tx.close()
   }
+}
+
+async function ensureRateHistorySchema(db: Client) {
+  const columns = await db.execute('PRAGMA table_info(rate_changes)')
+  const existing = new Set(columns.rows.map((row) => String(row.name)))
+  if (!existing.has('file_name')) await db.execute("ALTER TABLE rate_changes ADD COLUMN file_name TEXT NOT NULL DEFAULT ''")
+  if (!existing.has('old_enabled')) await db.execute('ALTER TABLE rate_changes ADD COLUMN old_enabled INTEGER DEFAULT NULL')
+  if (!existing.has('new_enabled')) await db.execute('ALTER TABLE rate_changes ADD COLUMN new_enabled INTEGER DEFAULT NULL')
 }
 
 async function ensureEnquiryDeletionSchema(db: Client) {
@@ -541,7 +694,9 @@ export async function ensureCmsSchema() {
       await migrateCmsItemsContentTypes(db)
       await ensureEnquiryCategorySchema(db)
       await ensureEnquiryDeletionSchema(db)
+      await ensureRateHistorySchema(db)
       await ensureGoogleReviewSchema(db)
+      await ensureRateSeedData(db)
       await seedFirstAdmin(db)
     })().catch((error) => {
       globalThis.hmeCmsSchemaPromise = undefined

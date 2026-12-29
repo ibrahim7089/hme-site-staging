@@ -2,7 +2,7 @@ import 'server-only'
 
 import { unstable_cache } from 'next/cache'
 import type { Branch } from './branches'
-import type { Rate } from './rates'
+import type { Rate, TransferRate } from './rates'
 import { branches as localBranches } from './branches'
 import { CMS_TAG } from './cms-cache'
 import { isCmsConfigured } from './cms-db'
@@ -39,13 +39,7 @@ export type PublishedArticle = {
 
 export type PublishedNewsArticle = PublishedArticle
 
-export type PublishedTransferRate = {
-  countryCode: string
-  country: string
-  currency: string
-  rate: string
-  fee?: string
-}
+export type PublishedTransferRate = TransferRate
 
 export type PublishedCareerJob = {
   slug: string
@@ -192,20 +186,28 @@ function validBranches(value: unknown): Branch[] | null {
   if (!Array.isArray(rows) || rows.length > 500) return null
 
   const branches: Branch[] = []
+  const seenIds = new Set<string>()
   for (const row of rows) {
     if (!row || typeof row !== 'object') return null
     const source = row as Record<string, unknown>
     if (source.active === false) continue
     const name = text(source.name, 140)
+    const rawId = text(source.id, 100)
+    const id = rawId && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rawId)
+      ? rawId
+      : name?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 100)
     const state = text(source.state, 80)
     const address = text(source.address, 500)
     const hours = text(source.hours, 200)
     const services = Array.isArray(source.services)
       ? source.services.map((service) => text(service, 80)).filter((service): service is string => Boolean(service))
       : null
-    if (!name || !state || !address || !hours || !services) return null
+    if (!id || !name || !state || !address || !hours || !services || seenIds.has(id)) return null
+    seenIds.add(id)
 
     branches.push({
+      id,
+      kind: source.kind === 'agent' ? 'agent' : 'branch',
       name,
       state,
       address,
